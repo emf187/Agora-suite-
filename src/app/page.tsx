@@ -1,69 +1,250 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, BookOpen, Building2, MessagesSquare, Sparkles, Users } from "lucide-react";
+import { toast } from "sonner";
+import { useAgora } from "@/lib/store";
+import { PERSONA_META } from "@/lib/nav";
+import { Avatar, Badge, Button, Card } from "@/components/ui/core";
+import { Wordmark } from "@/components/layout/wordmark";
+import type { Persona } from "@/lib/seed";
+
+const PILLARS = [
+  {
+    icon: BookOpen,
+    title: "Courses that stay organised",
+    body: "Materials, announcements, discussion and assignments for every course in one workspace.",
+  },
+  {
+    icon: MessagesSquare,
+    title: "Questions that get answered",
+    body: "Students find answers before asking, and lecturers only handle what genuinely needs them.",
+  },
+  {
+    icon: Users,
+    title: "Lecturers in control",
+    body: "Attendance, assignments, polls and meeting requests — managed from a single dashboard.",
+  },
+  {
+    icon: Building2,
+    title: "Departments in the loop",
+    body: "HODs see courses, lecturers and activity, and publish announcements that actually reach students.",
+  },
+] as const;
+
+export default function LandingPage() {
+  const router = useRouter();
+  const { setPersona, person, state, skipOnboarding } = useAgora();
+
+  const enterAs = (p: Persona) => {
+    setPersona(p);
+    skipOnboarding();
+    toast(`Viewing Agora as ${PERSONA_META[p].label}`, {
+      description: "Sample data · University of Maritime Studies (fictional)",
+    });
+    router.push("/dashboard");
+  };
+
+  const personas = (Object.keys(PERSONA_META) as Persona[]).filter((p) => p !== "myself");
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <main className="flex min-h-dvh flex-col items-center px-4 py-10 sm:py-16">
+      <div className="w-full max-w-3xl">
+        <div className="flex items-center justify-between">
+          <Wordmark link={false} />
+          <Badge variant="warn">Interactive demo · v0.1</Badge>
+        </div>
+
+        {/* Hero */}
+        <section className="mt-12 sm:mt-16">
+          <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-4xl">
+            One organised place for your
+            <br className="hidden sm:block" /> academic life.
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+            Agora brings courses, materials, questions, assignments and department announcements
+            together — so everyone in a university can finally stop living inside group chats.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div className="mt-5 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-faint">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-success" />
+              No sign-up needed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-success" />
+              Runs in your browser
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="size-1.5 rounded-full bg-success" />
+              Fictional sample data
+            </span>
+          </div>
+        </section>
+
+        {/* Role picker */}
+        <section className="mt-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+            Start with your own space
+          </p>
+
+          {/* Custom identity entry — the "from scratch" path */}
+          <Card
+            interactive
+            onClick={() => {
+              if (state.customProfile) {
+                setPersona("myself");
+                toast(`Welcome back, ${state.customProfile.name.split(" ")[0]}`, {
+                  description: "Your saved student space on this device",
+                });
+                router.push("/dashboard");
+              } else {
+                router.push("/onboarding");
+              }
+            }}
+            className="group mt-3 border-accent-border bg-accent-soft/50 p-4"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                if (state.customProfile) {
+                  setPersona("myself");
+                  router.push("/dashboard");
+                } else {
+                  router.push("/onboarding");
+                }
+              }
+            }}
+            aria-label={
+              state.customProfile ? `Continue as ${state.customProfile.name}` : "Set up your own space"
+            }
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            <div className="flex items-start gap-3">
+              {state.customProfile ? (
+                <Avatar name={state.customProfile.name} id="stu_me" size={38} />
+              ) : (
+                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-accent text-white">
+                  <Sparkles className="size-4.5" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[13.5px] font-semibold text-ink">
+                    {state.customProfile
+                      ? state.customProfile.name
+                      : "Your name, courses and timetable"}
+                  </p>
+                  <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
+                </div>
+                <p className="text-[12px] font-medium text-accent">
+                  {state.customProfile ? "Continue as me · one tap" : "Map my own student space"}
+                </p>
+                <p className="mt-1 truncate text-[12px] text-ink-faint">
+                  {state.customProfile
+                    ? "Saved on this device — your details resume where you left off"
+                    : "Type your details once, get courses, timetable and an AI study companion"}
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-faint">
+            <Link
+              href="/login"
+              className="font-medium text-accent hover:underline"
+            >
+              Have an access code? Sign back in →
+            </Link>
+          </div>
+
+          <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+            …or step into a sample role
+          </p>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+            {personas.map((p) => {
+              const meta = PERSONA_META[p];
+              const me = person(meta.personId);
+              return (
+                <Card
+                  key={p}
+                  interactive
+                  onClick={() => enterAs(p)}
+                  className="group p-4"
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") enterAs(p);
+                  }}
+                  aria-label={`Enter demo as ${meta.label}`}
+                >
+                  <div className="flex items-start gap-3">
+                    <Avatar name={me?.name ?? "A"} id={meta.personId} size={38} />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[13.5px] font-semibold text-ink">{me?.name}</p>
+                        <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
+                      </div>
+                      <p className="text-[12px] font-medium text-accent">{meta.label}</p>
+                      <p className="mt-1 truncate text-[12px] text-ink-faint">{meta.blurb}</p>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
+          <p className="mt-2.5 text-[12px] text-ink-faint">
+            You can switch roles anytime from the profile menu.
+          </p>
+        </section>
+
+        {/* What the demo proves */}
+        <section className="mt-14">
+          <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+            What this demo demonstrates
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {PILLARS.map((pillar) => (
+              <Card key={pillar.title} className="p-4">
+                <pillar.icon className="size-4 text-accent" />
+                <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{pillar.title}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">{pillar.body}</p>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        <section className="mt-12 rounded-[10px] border border-line bg-surface p-4 sm:p-5">
+          <div className="flex items-start gap-3">
+            <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
+            <div>
+              <p className="text-[13.5px] font-semibold text-ink">A wider ecosystem is coming</p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">
+                Marketplace · Airtime &amp; data · Student housing · Campus news · E-library ·
+                School portal integration. Inside the demo, these are marked{" "}
+                <Badge variant="outline" className="mx-0.5 align-middle">Coming soon</Badge>{" "}
+                and never pretend to be live services.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <div className="mt-10">
+          <Button
+            size="lg"
+            onClick={() => {
+              if (state.customProfile) {
+                setPersona("myself");
+                router.push("/dashboard");
+              } else {
+                router.push("/onboarding");
+              }
+            }}
           >
-            Documentation
-          </a>
+            {state.customProfile ? "Continue to my space" : "Set up my own space"}{" "}
+            <ArrowRight className="size-4" />
+          </Button>
         </div>
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
