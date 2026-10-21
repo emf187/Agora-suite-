@@ -4,7 +4,7 @@ import { Ready } from "@/components/ready";
 import { useAgora } from "@/lib/store";
 import { StudentDashboard } from "@/components/dashboard/student-dashboard";
 import { LecturerDashboard } from "@/components/dashboard/lecturer-dashboard";
-import { SectionStub } from "@/components/dashboard/section-stub";
+import { HodDashboard } from "@/components/dashboard/hod-dashboard";
 
 export default function DashboardPage() {
   const { persona } = useAgora();
@@ -15,10 +15,7 @@ export default function DashboardPage() {
       ) : persona === "lecturer" || persona === "myself_lecturer" ? (
         <LecturerDashboard />
       ) : (
-        <SectionStub
-          role={persona === "hod" ? "hod" : "student"}
-          note={`The department dashboard arrives in the next build stage — the lecturer suite is live now.`}
-        />
+        <HodDashboard />
       )}
     </Ready>
   );

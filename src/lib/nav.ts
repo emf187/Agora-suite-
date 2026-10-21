@@ -66,6 +66,8 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
     { href: "/department", label: "Department", icon: Building2 },
     { href: "/courses", label: "Courses", icon: BookOpen },
     { href: "/lecturers", label: "Lecturers", icon: School },
+    { href: "/questions", label: "Questions", icon: HelpCircle },
+    { href: "/announcements", label: "Announcements", icon: Megaphone },
     { href: "/messages", label: "Messages", icon: Inbox },
     { href: "/profile", label: "Profile", icon: UserRound },
     { href: "/explore", label: "Explore Agora", icon: Sparkles },
