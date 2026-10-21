@@ -8,6 +8,7 @@ import {
   Inbox,
   LayoutDashboard,
   LibraryBig,
+  Megaphone,
   Network,
   School,
   Sparkles,
@@ -57,6 +58,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
     { href: "/projects", label: "Projects", icon: Network },
     { href: "/meetings", label: "Meeting Requests", icon: Users },
     { href: "/messages", label: "Messages", icon: Inbox },
+    { href: "/announcements", label: "Announcements", icon: Megaphone },
     { href: "/profile", label: "Profile", icon: UserRound },
   ],
   hod: [
@@ -79,6 +81,18 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
     { href: "/profile", label: "Profile", icon: UserRound },
     { href: "/explore", label: "Explore Agora", icon: Sparkles },
   ],
+  myself_lecturer: [
+    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { href: "/courses", label: "My Courses", icon: BookOpen },
+    { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
+    { href: "/assignments", label: "Assignments", icon: ClipboardList },
+    { href: "/questions", label: "Questions", icon: HelpCircle },
+    { href: "/projects", label: "Projects", icon: Network },
+    { href: "/meetings", label: "Meeting Requests", icon: Users },
+    { href: "/messages", label: "Messages", icon: Inbox },
+    { href: "/announcements", label: "Announcements", icon: Megaphone },
+    { href: "/profile", label: "Profile", icon: UserRound },
+  ],
 };
 
 export const PERSONA_META: Record<
@@ -90,4 +104,9 @@ export const PERSONA_META: Record<
   lecturer: { label: "Lecturer", personId: "lec_amy", blurb: "Dr. Amina Yusuf · MEE 201, MEE 203" },
   hod: { label: "Head of Dept", personId: "hod_prof", blurb: "Prof. Ngozi Eze · Dept. Chair" },
   myself: { label: "My space", personId: "stu_me", blurb: "Your own student identity" },
+  myself_lecturer: {
+    label: "My lecturer space",
+    personId: "lec_me",
+    blurb: "Your own lecturer identity",
+  },
 };

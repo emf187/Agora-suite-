@@ -30,9 +30,11 @@ export interface Person {
 
 /** Details a visitor enters on the first-run onboarding wizard. */
 export interface FreshSetup {
+  role: "student" | "lecturer";
   name: string;
-  matric: string;
-  level: string;
+  matric?: string;
+  level?: string;
+  title?: string;
   deptId: string;
   courseIds: string[];
 }
@@ -144,6 +146,8 @@ export interface AttendanceSession {
   status: "open" | "closed";
   presentIds: string[];
   expiryMinutes?: number;
+  /** ISO timestamp captured when the lecturer opened check-in (new sessions only). */
+  openedAt?: string;
 }
 
 export interface QuestionVote {

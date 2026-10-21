@@ -30,6 +30,7 @@ export const PERSONAS = {
   lecturer: "lec_amy",
   hod: "hod_prof",
   myself: "stu_me",
+  myself_lecturer: "lec_me",
 } as const;
 
 export type Persona = keyof typeof PERSONAS;

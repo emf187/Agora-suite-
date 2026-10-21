@@ -6,6 +6,7 @@ import {
   ArrowLeft,
   BookMarked,
   CalendarDays,
+  CheckCircle2,
   ClipboardList,
   Eye,
   FileText,
@@ -54,7 +55,7 @@ function CourseSkeleton() {
 }
 
 function CourseCourse({ courseId }: { courseId: string }) {
-  const { state, course, person, role, viewer, now, addMaterial, setProgress } =
+  const { state, course, person, role, viewer, now, addMaterial, setProgress, checkAttendance } =
     useAgora();
   const c = course(courseId.toLowerCase());
   const [tab, setTab] = useState<TabKey>("overview");
@@ -103,6 +104,20 @@ function CourseCourse({ courseId }: { courseId: string }) {
     .sort((x, y) => new Date(x.deadline).getTime() - new Date(y.deadline).getTime());
   const isStaff = role === "lecturer" || role === "hod";
   const canUpload = role === "student" || isStaff;
+
+  /* Live attendance check-in (student view of a lecturer-opened window). */
+  const liveSession =
+    role === "student"
+      ? state.attendanceSessions.find((s) => s.courseId === c.id && s.status === "open")
+      : undefined;
+  const windowElapsed = liveSession
+    ? Boolean(
+        liveSession.openedAt &&
+          now - new Date(liveSession.openedAt).getTime() >
+            (liveSession.expiryMinutes ?? 10) * 60_000,
+      )
+    : false;
+  const checkedIn = Boolean(liveSession && liveSession.presentIds.includes(viewer.id));
 
   const onUploaded = (f: UploadResult) => {
     addMaterial({
@@ -180,7 +195,57 @@ function CourseCourse({ courseId }: { courseId: string }) {
 
       {/* ------------------------------ Overview ------------------------------ */}
       {tab === "overview" ? (
-        <div className="grid gap-4 lg:grid-cols-3">
+        <>
+          {liveSession ? (
+            <Card
+              className={cn(
+                "mb-4 p-4",
+                checkedIn
+                  ? "border-success/25 bg-success-soft/30"
+                  : "border-accent-border bg-accent-soft/40",
+              )}
+            >
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="relative flex size-2 shrink-0">
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+                  <span className="relative inline-flex size-2 rounded-full bg-success" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13px] font-semibold text-ink">
+                    {checkedIn ? "You're marked present" : "Attendance check-in is live"}
+                  </p>
+                  <p className="text-[11.5px] leading-relaxed text-ink-faint">
+                    {checkedIn
+                      ? "Your presence is recorded for this class."
+                      : windowElapsed
+                        ? "The check-in window expired — ask your lecturer to reopen it."
+                        : `${person(c.lecturerId)?.name ?? "Your lecturer"} opened a check-in window for ${c.code}. One tap confirms you're here.`}
+                  </p>
+                </div>
+                {checkedIn ? (
+                  <Badge variant="success">
+                    <CheckCircle2 className="size-3" /> Present
+                  </Badge>
+                ) : !windowElapsed ? (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      if (checkAttendance(liveSession.id, viewer.id)) {
+                        toast.success("Checked in", {
+                          description: "You're marked present for this session.",
+                        });
+                      } else {
+                        toast.error("Could not check in — try again");
+                      }
+                    }}
+                  >
+                    <CheckCircle2 className="size-4" /> I&apos;m here — check in
+                  </Button>
+                ) : null}
+              </div>
+            </Card>
+          ) : null}
+          <div className="grid gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2 p-5">
             <h2 className="text-[15px] font-semibold text-ink">About this course</h2>
             <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-ink-soft">
@@ -207,7 +272,8 @@ function CourseCourse({ courseId }: { courseId: string }) {
               </Link>
             </div>
           </Card>
-        </div>
+          </div>
+        </>
       ) : null}
 
       {/* ------------------------------ Materials ------------------------------ */}

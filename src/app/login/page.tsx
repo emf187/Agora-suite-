@@ -151,27 +151,30 @@ export default function LoginPage() {
         <Card className="mt-4 p-5">
           <p className="text-[13.5px] font-semibold text-ink">New here?</p>
           <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">
-            Set up your own identity once — pick your courses, get an access code, and your space is
-            saved automatically on this device.
+            Set up your space once — pick your courses, get an access code, and everything is saved
+            automatically on this device.
           </p>
-          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-            <Button className="w-full sm:w-auto" onClick={() => router.push("/onboarding")}>
-              Create my space <ArrowRight className="size-4" />
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <Button className="w-full" onClick={() => router.push("/onboarding?role=student")}>
+              I&apos;m a student <ArrowRight className="size-4" />
             </Button>
-            <Button
-              variant="secondary"
-              className="w-full sm:w-auto"
-              onClick={() => {
-                if (!state.onboarded) skipOnboarding();
-                toast("Exploring with the sample students", {
-                  description: "Sample data · University of Maritime Studies (fictional)",
-                });
-                router.push("/dashboard");
-              }}
-            >
-              Explore sample students
+            <Button className="w-full" onClick={() => router.push("/onboarding?role=lecturer")}>
+              I&apos;m a lecturer <ArrowRight className="size-4" />
             </Button>
           </div>
+          <Button
+            variant="secondary"
+            className="mt-2 w-full"
+            onClick={() => {
+              if (!state.onboarded) skipOnboarding();
+              toast("Exploring with the sample students", {
+                description: "Sample data · University of Maritime Studies (fictional)",
+              });
+              router.push("/dashboard");
+            }}
+          >
+            Explore sample students
+          </Button>
           <Link
             href="/"
             className="mt-4 inline-block text-[12px] font-medium text-ink-soft underline decoration-line-strong underline-offset-2 hover:text-accent"

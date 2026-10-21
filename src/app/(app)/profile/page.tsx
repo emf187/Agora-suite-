@@ -52,11 +52,13 @@ function ProfileView() {
       ? "Student · Course Rep"
       : persona === "myself"
         ? "Student · my space"
-        : role === "lecturer"
-          ? "Lecturer"
-          : role === "hod"
-            ? "Head of Department"
-            : "Student";
+        : persona === "myself_lecturer"
+          ? "Lecturer · my space"
+          : role === "lecturer"
+            ? "Lecturer"
+            : role === "hod"
+              ? "Head of Department"
+              : "Student";
 
   const handleReset = () => {
     resetDemo();
@@ -121,7 +123,7 @@ function ProfileView() {
           </div>
 
           <p className="mt-4 rounded-lg border border-warn-ink/20 bg-warn-soft px-3 py-2 text-[11.5px] leading-relaxed text-warn-ink">
-            {persona === "myself"
+            {persona === "myself" || persona === "myself_lecturer"
               ? `Your demo space is saved on this device under access code ${state.accessCode ?? "—"} — enter it on the login page to sign back in. Clearing browser data erases it.`
               : "Demo profile — fictional person, fictional record. Resetting the demo restores the seed data and clears anything you have added."}
           </p>
@@ -134,7 +136,7 @@ function ProfileView() {
             Rolls every course, group chat, upload and setting back to the showroom state.
           </p>
           <div className="mt-3 space-y-2">
-            {persona === "myself" ? (
+            {persona === "myself" || persona === "myself_lecturer" ? (
               <Button
                 variant="secondary"
                 className="w-full"

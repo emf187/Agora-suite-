@@ -46,7 +46,9 @@ export default function LandingPage() {
     router.push("/dashboard");
   };
 
-  const personas = (Object.keys(PERSONA_META) as Persona[]).filter((p) => p !== "myself");
+  const personas = (Object.keys(PERSONA_META) as Persona[]).filter(
+    (p) => p !== "myself" && p !== "myself_lecturer",
+  );
 
   return (
     <main className="flex min-h-dvh flex-col items-center px-4 py-10 sm:py-16">
@@ -153,7 +155,7 @@ export default function LandingPage() {
               href="/login"
               className="font-medium text-accent hover:underline"
             >
-              Have an access code? Sign back in →
+              Have an access code? Sign back in — student or lecturer →
             </Link>
           </div>
 

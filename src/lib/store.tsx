@@ -51,8 +51,12 @@ interface AgoraState {
   persona: seed.Persona;
   /** first-run wizard completed? Old saves (pre-login) read as false. */
   onboarded: boolean;
-  /** the visitor-built identity for the "myself" persona (id: stu_me). */
+  /** the visitor-built student identity for the "myself" persona (id: stu_me). */
   customProfile?: Person;
+  /** the visitor-built lecturer identity for the "myself_lecturer" persona (id: lec_me). */
+  customLecturer?: Person;
+  /** courses the custom lecturer teaches (course ids). */
+  teaching: string[];
   /** access code linking this browser state to the login page. */
   accessCode?: string;
   extraEnrollments: { studentId: string; courseId: string }[];
@@ -92,6 +96,7 @@ function seedState(): AgoraState {
     version: VERSION,
     persona: "student",
     onboarded: false,
+    teaching: [],
     extraEnrollments: [],
     courseOverrides: {},
     materials: seed.materials.map((m) => ({ ...m })),
@@ -326,15 +331,26 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       // Auto-save the signed-in person's snapshot for the login page,
       // keyed by their access code — "your schedule comes back with you".
-      if (state.onboarded && state.persona === "myself" && state.customProfile && state.accessCode) {
-        window.localStorage.setItem(snapshotKey(state.accessCode), JSON.stringify(state));
-        upsertProfile({
-          code: state.accessCode,
-          name: state.customProfile.name,
-          matric: state.customProfile.matric ?? "",
-          level: state.customProfile.level ?? "",
-          savedAt: new Date().toISOString(),
-        });
+      if (
+        state.onboarded &&
+        state.accessCode &&
+        (state.persona === "myself" && state.customProfile
+          ? true
+          : state.persona === "myself_lecturer" && state.customLecturer
+            ? true
+            : false)
+      ) {
+        const who = state.customProfile ?? state.customLecturer;
+        if (who) {
+          window.localStorage.setItem(snapshotKey(state.accessCode), JSON.stringify(state));
+          upsertProfile({
+            code: state.accessCode,
+            name: who.name,
+            matric: who.matric ?? "",
+            level: who.role === "student" ? (who.level ?? "") : who.title ?? "Lecturer",
+            savedAt: new Date().toISOString(),
+          });
+        }
       }
     } catch {
       // storage unavailable — demo continues in memory
@@ -354,18 +370,24 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
   const person = useCallback(
     (id: string) =>
       seed.people.find((p) => p.id === id) ??
-      (state.customProfile?.id === id ? state.customProfile : undefined),
-    [state.customProfile],
+      (state.customProfile?.id === id
+        ? state.customProfile
+        : state.customLecturer?.id === id
+          ? state.customLecturer
+          : undefined),
+    [state.customProfile, state.customLecturer],
   );
   const course = useCallback(
     (id: string) => seed.courses.find((c: Course) => c.id === id) as Course | undefined,
     [],
   );
 
-  const people = useMemo<Person[]>(
-    () => (state.customProfile ? [...seed.people, state.customProfile] : seed.people),
-    [state.customProfile],
-  );
+  const people = useMemo<Person[]>(() => {
+    const extra: Person[] = [state.customProfile, state.customLecturer].filter(
+      (p): p is Person => Boolean(p),
+    );
+    return extra.length ? [...seed.people, ...extra] : seed.people;
+  }, [state.customProfile, state.customLecturer]);
 
   const courses = useMemo<Course[]>(() => {
     return (seed.courses as unknown as Course[]).map((c) => ({
@@ -377,12 +399,9 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
   const viewerId = seed.PERSONAS[state.persona];
   const viewer = useMemo(() => {
     if (state.persona === "myself" && state.customProfile) return state.customProfile;
-    return (
-      seed.people.find((p) => p.id === viewerId) ??
-      state.customProfile ??
-      seed.people[0]
-    );
-  }, [viewerId, state.persona, state.customProfile]);
+    if (state.persona === "myself_lecturer" && state.customLecturer) return state.customLecturer;
+    return seed.people.find((p) => p.id === viewerId) ?? state.customProfile ?? seed.people[0];
+  }, [viewerId, state.persona, state.customProfile, state.customLecturer]);
 
   const store: AgoraStore = useMemo(() => {
     const uid = () => Math.random().toString(36).slice(2, 10);
@@ -415,11 +434,30 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
       resetDemo,
       completeOnboarding: (f, code) =>
         setState((s) => {
+          if (f.role === "lecturer") {
+            const me: Person = {
+              id: seed.PERSONAS.myself_lecturer,
+              name: f.name,
+              role: "lecturer",
+              title: f.title || "Lecturer",
+              deptId: f.deptId,
+            };
+            return {
+              ...s,
+              onboarded: true,
+              persona: "myself_lecturer" as const,
+              customLecturer: me,
+              accessCode: code,
+              teaching: f.courseIds,
+              // their class schedule keeps only slotted courses they teach
+              timetable: s.timetable.filter((t) => f.courseIds.includes(t.courseId)),
+            };
+          }
           const me: Person = {
             id: seed.PERSONAS.myself,
             name: f.name,
             role: "student",
-            matric: f.matric.trim() || undefined,
+            matric: f.matric?.trim() || undefined,
             level: f.level,
             deptId: f.deptId,
           };
@@ -451,7 +489,7 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
             parsed &&
             parsed.version === VERSION &&
             Array.isArray(parsed.assignments) &&
-            Boolean(parsed.customProfile);
+            Boolean(parsed.customProfile || parsed.customLecturer);
           if (!valid) return "not_found";
           setState(resolveStateDates({ ...seedState(), ...parsed }));
           return "ok";
@@ -467,7 +505,10 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
             state.extraEnrollments.some((e) => e.studentId === studentId && e.courseId === c.id),
         ),
 
-      lecturesCoursesOf: (lecturerId) => courses.filter((c) => c.lecturerId === lecturerId),
+      lecturesCoursesOf: (lecturerId) =>
+        lecturerId === seed.PERSONAS.myself_lecturer
+          ? courses.filter((c) => state.teaching.includes(c.id))
+          : courses.filter((c) => c.lecturerId === lecturerId),
 
       isViewerLinked: (courseId) => {
         if (state.persona === "student" || state.persona === "rep" || state.persona === "myself") {
@@ -484,6 +525,9 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           return seed.courses.some(
             (c: Course) => c.id === courseId && c.lecturerId === viewerId,
           );
+        }
+        if (state.persona === "myself_lecturer") {
+          return state.teaching.includes(courseId);
         }
         // HOD sees everything in the department
         return seed.courses.some((c: Course) => c.id === courseId);
@@ -926,7 +970,10 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           ],
         }));
         if (groupIsCourse(groupId)) {
-          const isStaff = state.persona === "lecturer" || state.persona === "hod";
+          const isStaff =
+            state.persona === "lecturer" ||
+            state.persona === "hod" ||
+            state.persona === "myself_lecturer";
           if (isStaff) {
             notify({
               userId: "*students*",
@@ -1020,6 +1067,15 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
             x.id === sessionId ? { ...x, presentIds: [...x.presentIds, studentId] } : x,
           ),
         }));
+        const c = seed.courses.find((x) => x.id === session.courseId);
+        notify({
+          userId: "*lecturers*",
+          courseId: session.courseId,
+          type: "checkin",
+          title: `${person(studentId)?.name ?? "A student"} checked in — ${c?.code ?? session.courseId}`,
+          body: `Live session: ${session.presentIds.length + 1} present so far.`,
+          href: "/attendance",
+        });
         return true;
       },
 
@@ -1028,10 +1084,27 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           attendanceSessions: [
-            { id, courseId, date, status: "open" as const, presentIds: [], expiryMinutes: 10 },
+            {
+              id,
+              courseId,
+              date,
+              status: "open" as const,
+              presentIds: [],
+              expiryMinutes: 10,
+              openedAt: now(),
+            },
             ...s.attendanceSessions,
           ],
         }));
+        const c = seed.courses.find((x) => x.id === courseId);
+        notify({
+          userId: "*students*",
+          courseId,
+          type: "attendance",
+          title: `Check-in open for ${c?.code ?? courseId}`,
+          body: "Confirm your presence from the course page — the window stays open for a few minutes.",
+          href: `/courses/${courseId}`,
+        });
         return id;
       },
 
@@ -1082,15 +1155,19 @@ export function isForViewer(s: AgoraState, viewerId: string, n: Notification): b
   if (n.userId === "*students*") {
     if (s.persona !== "student" && s.persona !== "rep" && s.persona !== "myself") return false;
     if (!n.courseId) return true;
-    return seed.enrollments.some(
-      (e) => e.studentId === viewerId && e.courseId === n.courseId,
+    return (
+      seed.enrollments.some((e) => e.studentId === viewerId && e.courseId === n.courseId) ||
+      s.extraEnrollments.some((e) => e.studentId === viewerId && e.courseId === n.courseId)
     );
   }
   if (n.userId === "*lecturers*") {
-    if (s.persona !== "lecturer" && s.persona !== "hod") return false;
+    if (s.persona !== "lecturer" && s.persona !== "hod" && s.persona !== "myself_lecturer") {
+      return false;
+    }
     if (!n.courseId) return true;
+    if (s.persona === "hod") return true;
     const c = seed.courses.find((x) => x.id === n.courseId);
-    return s.persona === "hod" ? true : c?.lecturerId === viewerId;
+    return c?.lecturerId === viewerId || s.teaching.includes(n.courseId);
   }
   return false;
 }
