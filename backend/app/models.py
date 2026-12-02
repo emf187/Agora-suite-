@@ -88,6 +88,10 @@ class Users(Base):
     role_id: Mapped[int] = mapped_column(
         Integer, nullable=False
     )  # FK to roles.id
+    account_type: Mapped[str] = mapped_column(
+        String(30), nullable=False,
+        comment="undergraduate|postgraduate|phd|lecturer"
+    )  # FK to roles.id
     login_id: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     email: Mapped[str | None] = mapped_column(String(254), unique=True, nullable=True)
     phone: Mapped[str | None] = mapped_column(String(30), nullable=True)

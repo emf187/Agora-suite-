@@ -28,6 +28,7 @@ from app.core.security import (
 class LoginCreds(BaseModel):
     login_id: str      # staff ID for lecturers, matric number for students
     password: str      # plain password; argon2id verified
+    account_type: str  # undergraduate|postgraduate|phd|lecturer
 
 # -----------------------------------------------------------------
 # Router
@@ -78,6 +79,11 @@ async def lecturer_login(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is not registered as a lecturer.",
+        )
+    if user.account_type != "lecturer":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This login ID is not registered as a lecturer account type.",
         )
 
     if not verify_password(creds.password, user.password_hash):
@@ -140,6 +146,11 @@ async def student_login(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is not registered as a student.",
         )
+    if user.account_type not in ("undergraduate", "postgraduate", "phd"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="This login ID is not registered as a student account type.",
+        )
 
     if not verify_password(creds.password, user.password_hash):
         raise HTTPException(
@@ -201,6 +212,8 @@ async def admin_login(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="This account is not an admin.",
         )
+    # Admin account type check is not enforced the same way;
+    # admins have institution-level access separate from the student/lecturer types.
 
     if not verify_password(creds.password, user.password_hash):
         raise HTTPException(

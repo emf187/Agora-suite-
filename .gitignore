@@ -43,3 +43,8 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Private reference screenshots (contain personal data)
+portal refebrce/
+portal/
+
