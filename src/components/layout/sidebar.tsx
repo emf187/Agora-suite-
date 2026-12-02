@@ -33,16 +33,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "group flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors outline-none",
+                    "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors outline-none",
                     active
-                      ? "bg-accent-soft text-accent"
+                      ? "bg-accent text-white shadow-sm"
                       : "text-ink-soft hover:bg-sunken hover:text-ink",
                   )}
                 >
                   <Icon
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      active ? "text-accent" : "text-ink-faint group-hover:text-ink-soft",
+                      active ? "text-white" : "text-ink-faint group-hover:text-ink-soft",
                     )}
                   />
                   <span className="flex-1">{item.label}</span>

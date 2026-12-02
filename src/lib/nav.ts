@@ -8,6 +8,7 @@ import {
   Inbox,
   LayoutDashboard,
   LibraryBig,
+  MapPin,
   Megaphone,
   Network,
   School,
@@ -30,6 +31,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
   student: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/courses", label: "My Courses", icon: BookOpen },
+    { href: "/locator", label: "Locator", icon: MapPin },
     { href: "/timetable", label: "Timetable", icon: CalendarDays },
     { href: "/library", label: "My Library", icon: LibraryBig },
     { href: "/projects", label: "Projects", icon: Network },
@@ -41,6 +43,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
   rep: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/courses", label: "My Courses", icon: BookOpen },
+    { href: "/locator", label: "Locator", icon: MapPin },
     { href: "/timetable", label: "Timetable", icon: CalendarDays },
     { href: "/library", label: "My Library", icon: LibraryBig },
     { href: "/projects", label: "Projects", icon: Network },
@@ -53,6 +56,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/courses", label: "My Courses", icon: BookOpen },
     { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
+    { href: "/locator", label: "Locator", icon: MapPin },
     { href: "/assignments", label: "Assignments", icon: ClipboardList },
     { href: "/questions", label: "Questions", icon: HelpCircle },
     { href: "/projects", label: "Projects", icon: Network },
@@ -75,6 +79,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
   myself: [
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/courses", label: "My Courses", icon: BookOpen },
+    { href: "/locator", label: "Locator", icon: MapPin },
     { href: "/timetable", label: "Timetable", icon: CalendarDays },
     { href: "/library", label: "My Library", icon: LibraryBig },
     { href: "/projects", label: "Projects", icon: Network },
@@ -87,6 +92,7 @@ export const NAV_CONFIG: Record<Persona, NavItem[]> = {
     { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
     { href: "/courses", label: "My Courses", icon: BookOpen },
     { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
+    { href: "/locator", label: "Locator", icon: MapPin },
     { href: "/assignments", label: "Assignments", icon: ClipboardList },
     { href: "/questions", label: "Questions", icon: HelpCircle },
     { href: "/projects", label: "Projects", icon: Network },

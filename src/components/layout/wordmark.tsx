@@ -8,7 +8,7 @@ export function Wordmark({ link = true, className }: { link?: boolean; className
     <span className="flex items-center gap-2.5 select-none">
       <span
         aria-hidden
-        className="flex size-8 items-center justify-center rounded-[9px] bg-accent text-white shadow-[inset_0_-1.5px_0_oklch(0.4_0.12_40)]"
+        className="flex size-8 items-center justify-center rounded-[10px] bg-accent text-white shadow-[inset_0_-2px_0_var(--color-brown)]"
       >
         {/* stylised "A" — agora pavilion mark */}
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">
@@ -24,7 +24,7 @@ export function Wordmark({ link = true, className }: { link?: boolean; className
       </span>
       <span className="flex flex-col leading-none">
         <span className="text-[15px] font-bold tracking-[0.02em] text-ink">AGORA</span>
-        <span className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-ink-faint">
+        <span className="mt-0.5 text-[9.5px] font-medium uppercase tracking-[0.14em] text-brown">
           Students · Staff · Dept
         </span>
       </span>

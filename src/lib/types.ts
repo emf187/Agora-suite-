@@ -32,10 +32,23 @@ export interface Person {
 export interface FreshSetup {
   role: "student" | "lecturer";
   name: string;
+  /** students only */
   matric?: string;
   level?: string;
   title?: string;
-  deptId: string;
+  deptId?: string;
+  /** students only — type-specific fields */
+  student_type?: "undergraduate" | "postgraduate" | "phd";
+  faculty?: string;
+  department?: string;
+  programme?: string;
+  mode?: "full-time" | "part-time";
+  current_semester?: number;
+  cgpa?: string;
+  research_area?: string;
+  supervisor_id?: string;
+  co_supervisor_id?: string;
+  year_of_study?: number;
   courseIds: string[];
 }
 
@@ -314,6 +327,12 @@ export interface GradeRecord {
   semester: string; // "2025/2026 · First" etc
   score: number; // 0-100
   grade: GradeLetter;
+  /** study level the course was taken at, e.g. "100 Level" */
+  level?: string;
+  /** passed | failed | carryover (a failed course being retaken) */
+  status?: "passed" | "failed" | "carryover";
+  /** true when the course is a repeat of an earlier failed attempt */
+  isRepeat?: boolean;
 }
 
 export interface FeedbackResponse {

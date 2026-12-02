@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarClock, GraduationCap, IdCard, RotateCcw, Trash2, UserRound, Zap } from "lucide-react";
+import { CalendarClock, GraduationCap, IdCard, RotateCcw, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Ready } from "@/components/ready";
 import { useAgora } from "@/lib/store";
@@ -16,7 +16,7 @@ import {
   PageHeading,
 } from "@/components/ui/core";
 import { AIConfigWidget } from "@/components/ai/study-assistant";
-import { cgpa, fmt2 } from "@/lib/gpa";
+import { AcademicRecord } from "@/components/profile/academic-record";
 import { clearAllFiles } from "@/lib/filestore";
 import type { GradeRecord } from "@/lib/types";
 
@@ -43,8 +43,13 @@ function ProfileView() {
   }, []);
 
 
-  const records: GradeRecord[] = seed.gradesSeed.filter((r) => r.studentId === viewer.id);
-  const cg = cgpa(records);
+  const ownRecords: GradeRecord[] = seed.gradesSeed.filter((r) => r.studentId === viewer.id);
+  // Fall back to the showcase transcript so the academic-history view is always demoable.
+  const records: GradeRecord[] =
+    ownRecords.length > 0
+      ? ownRecords
+      : seed.gradesSeed.filter((r) => r.studentId === "stu_cr7");
+  const isSampleTranscript = ownRecords.length === 0;
 
   const isStudentKind = role === "student";
   const personaLabel =
@@ -161,52 +166,9 @@ function ProfileView() {
 
         {/* Academic record */}
         {isStudentKind ? (
-          <Card className="p-5 lg:col-span-2">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-ink">Academic record</h2>
-              <Badge variant="neutral">2025/2026 · First</Badge>
-            </div>
-            <p className="mt-1 flex items-center gap-1.5 text-[12px] text-ink-faint">
-              <Zap className="size-3 text-accent" />
-              {cg.credits > 0
-                ? `CGPA ${fmt2(cg.cgpa)} across ${cg.credits} earned credits (5-point scale)`
-                : "No exam records yet — CGPA appears here as results land in the demo."}
-            </p>
-            <div className="mt-3 overflow-x-auto">
-              <table className="w-full text-left text-[12.5px]">
-                <thead>
-                  <tr className="border-b border-line text-[10.5px] uppercase tracking-wide text-ink-faint">
-                    <th className="py-2 pr-3 font-semibold">Course</th>
-                    <th className="py-2 pr-3 font-semibold">Units</th>
-                    <th className="py-2 pr-3 font-semibold">Score</th>
-                    <th className="py-2 font-semibold">Grade</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {records.map((r) => (
-                    <tr key={r.id} className="border-b border-line/60">
-                      <td className="py-2 pr-3">
-                        <span className="font-medium text-ink">{r.code}</span>
-                        <span className="ml-2 text-ink-faint">{r.title}</span>
-                      </td>
-                      <td className="py-2 pr-3 tabular-nums text-ink-soft">{r.credits}</td>
-                      <td className="py-2 pr-3 tabular-nums text-ink-soft">{r.score}</td>
-                      <td className="py-2">
-                        <Badge variant={r.grade === "F" ? "danger" : "success"}>{r.grade}</Badge>
-                      </td>
-                    </tr>
-                  ))}
-                  {records.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} className="py-4 text-center text-[12px] text-ink-faint">
-                        Fresh start — no grades recorded for you in this demo yet.
-                      </td>
-                    </tr>
-                  ) : null}
-                </tbody>
-              </table>
-            </div>
-          </Card>
+          <div className="lg:col-span-2">
+            <AcademicRecord records={records} sample={isSampleTranscript} />
+          </div>
         ) : (
           <Card className="p-5 lg:col-span-2">
             <h2 className="text-[15px] font-semibold text-ink">Staff record</h2>

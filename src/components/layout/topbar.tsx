@@ -17,6 +17,7 @@ import { PERSONA_META, NAV_CONFIG } from "@/lib/nav";
 import type { Persona } from "@/lib/seed";
 import { cn, timeAgo } from "@/lib/utils";
 import { Avatar, Badge, Button } from "@/components/ui/core";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   Dialog,
   DialogContent,
@@ -90,6 +91,8 @@ export function Topbar({
         <Badge variant="warn" className="hidden sm:inline-flex" title="This is a demo environment">
           Demo build
         </Badge>
+
+        <ThemeToggle />
 
         {/* Notifications */}
         <Popover>

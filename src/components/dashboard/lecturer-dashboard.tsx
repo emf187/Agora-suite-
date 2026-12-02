@@ -192,6 +192,7 @@ export function LecturerDashboard() {
           </div>
           <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:flex-row">
             <ShellAction href="/attendance" icon={ClipboardCheck} label="Attendance" primary />
+            <ShellAction href="/office" icon={BookOpen} label="Office Suite" primary />
             <ShellAction href="/assignments?new=1" icon={ClipboardList} label="Assignment" />
             <ShellAction href="/questions" icon={HelpCircle} label="Questions" />
             <ShellAction href="/announcements" icon={Megaphone} label="Announce" />

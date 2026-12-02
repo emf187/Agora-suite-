@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /* ------------------------------------------------------------------ */
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer select-none",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 cursor-pointer select-none",
   {
     variants: {
       variant: {
@@ -84,7 +84,7 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-surface rounded-[10px] border border-line shadow-[0_1px_2px_rgb(45_40_30/0.04)]",
+        "bg-surface rounded-2xl border border-line shadow-[0_1px_2px_rgb(45_40_30/0.04)]",
         interactive &&
           "cursor-pointer transition-colors hover:border-line-strong hover:shadow-[0_2px_8px_rgb(45_40_30/0.06)]",
         className,
@@ -129,7 +129,7 @@ export function CardFooter({ className, ...props }: React.HTMLAttributes<HTMLDiv
 /* ------------------------------------------------------------------ */
 
 const fieldClasses =
-  "w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-sunken";
+  "w-full rounded-xl border border-line-strong bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/15 disabled:bg-sunken";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(fieldClasses, "h-9 px-3", className)} {...props} />;
@@ -266,7 +266,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-[10px] border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
         className,
       )}
     >

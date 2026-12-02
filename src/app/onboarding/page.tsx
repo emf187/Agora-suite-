@@ -17,22 +17,17 @@ import {
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { Badge, Button, Card, EmptyState, Input, Label, Select } from "@/components/ui/core";
-import { Wordmark } from "@/components/layout/wordmark";
-import { generateAccessCode } from "@/lib/profiles";
-import * as seed from "@/lib/seed";
-import type { Course, FreshSetup } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import type { Course, FreshSetup } from "@/lib/types";
+import { generateAccessCode } from "@/lib/profiles";
 
 const LEVELS = ["100 Level", "200 Level", "300 Level", "400 Level", "500 Level"];
 const TITLES = ["Dr.", "Engr.", "Prof.", "Mr.", "Mrs."];
 
-const STEP_TITLES = ["Your role", "Your details", "Your courses", "Access code"] as const;
-
 export default function OnboardingPage() {
   const router = useRouter();
-  const { state, completeOnboarding, skipOnboarding, person } = useAgora();
+  const { state, courses, completeOnboarding, skipOnboarding, person } = useAgora();
 
-  /* URL preselect (?role=lecturer) — read once after mount (prerender-safe). */
   const [role, setRole] = useState<"student" | "lecturer" | null>(null);
   const [step, setStep] = useState<number | null>(null);
 
@@ -45,10 +40,9 @@ export default function OnboardingPage() {
     return () => clearTimeout(t);
   }, []);
 
-  /* existing identities → prefill */
   const existingStudent = state.customProfile;
   const existingLecturer = state.customLecturer;
-  const meStudentId = seed.PERSONAS.myself;
+  const meStudentId = state?.extraEnrollments?.[0]?.studentId ?? null;
 
   useEffect(() => {
     if (role === null && (existingStudent || existingLecturer) && step === 0) {
@@ -64,6 +58,17 @@ export default function OnboardingPage() {
   const [matric, setMatric] = useState(existingStudent?.matric ?? "");
   const [level, setLevel] = useState(existingStudent?.level ?? "200 Level");
   const [title, setTitle] = useState(existingLecturer?.title ?? "Engr.");
+  const [studentType, setStudentType] = useState<
+    "undergraduate" | "postgraduate" | "phd" | undefined
+  >(undefined);
+
+  const [faculty, setFaculty] = useState("");
+  const [department, setDepartment] = useState("");
+  const [programme, setProgramme] = useState("");
+  const [mode, setMode] = useState<"full-time" | "part-time" | undefined>(undefined);
+  const [currentSemester, setCurrentSemester] = useState<number | undefined>(undefined);
+  const [cgpa, setCgpa] = useState<string | undefined>(undefined);
+
   const [picked, setPicked] = useState<string[]>(() => {
     if (existingStudent) {
       return state.extraEnrollments
@@ -85,20 +90,22 @@ export default function OnboardingPage() {
     }
   }, [step, accessCode]);
 
-  const catalog = seed.courses as unknown as Course[];
-  const lecturerName = (c: Course) => person(c.lecturerId)?.name ?? "Staff";
-
   const roleChosen = role !== null;
   const stepIndex = step ?? 0;
 
   const nameLooksGood = name.trim().length >= 2;
-  const fieldsOK = role === "lecturer" ? nameLooksGood : nameLooksGood;
+  const typeSelected = studentType !== undefined;
+  const hasTypeFields = Boolean(faculty || department || currentSemester !== undefined || cgpa);
+  const fieldsOK =
+    role === "lecturer" ? nameLooksGood : typeSelected && hasTypeFields;
 
   const pickRole = (r: "student" | "lecturer") => {
     setRole(r);
     setError("");
-    // switch identity source cleanly when the visitor flips the answer
-    setPicked(r === "student" ? [] : []);
+    setStudentType(undefined);
+    setFaculty("");
+    setDepartment("");
+    setPicked([]);
     setStep(1);
   };
 
@@ -109,7 +116,15 @@ export default function OnboardingPage() {
 
   const next = () => {
     if (stepIndex === 1 && !fieldsOK) {
-      setError("Enter the name you'll go by in class — at least 2 characters.");
+      setError(
+        role === "lecturer"
+          ? "Enter your name (at least 2 characters)."
+          : "Select your student type and enter faculty/department.",
+      );
+      return;
+    }
+    if (!typeSelected && role === "student") {
+      setError("Select your student type (Undergraduate/Postgraduate/PhD).");
       return;
     }
     setError("");
@@ -127,7 +142,7 @@ export default function OnboardingPage() {
       setError(
         role === "lecturer"
           ? "Pick at least one course you teach."
-          : "Pick at least one course — you can add more later via Join course.",
+          : "Pick at least one course.",
       );
       return;
     }
@@ -136,15 +151,23 @@ export default function OnboardingPage() {
       setError("One moment — your access code is still generating.");
       return;
     }
+
     const setup: FreshSetup = {
       role,
       name: name.trim(),
-      level: role === "student" ? level : undefined,
       matric: role === "student" ? matric.trim() : undefined,
+      level: role === "student" ? level : undefined,
       title: role === "lecturer" ? title : undefined,
-      deptId: "mee",
+      deptId: department || "mee",
       courseIds: picked,
+      student_type: role === "student" ? studentType : undefined,
+      faculty: role === "student" ? faculty : undefined,
+      programme: role === "student" ? programme : undefined,
+      mode: role === "student" ? mode : undefined,
+      current_semester: role === "student" ? currentSemester : undefined,
+      cgpa: role === "student" ? cgpa : undefined,
     };
+
     completeOnboarding(setup, accessCode);
     toast.success(`Welcome to Agora, ${name.trim().split(" ")[0]}`, {
       description: `Access code ${accessCode} — find it anytime in Profile.`,
@@ -160,54 +183,27 @@ export default function OnboardingPage() {
     router.push("/dashboard");
   };
 
-  if (step === null) {
-    return (
-      <main className="flex min-h-dvh items-center justify-center px-4">
-        <div className="h-6 w-28 animate-pulse rounded-md bg-line" />
-      </main>
-    );
-  }
-
   return (
     <main className="flex min-h-dvh flex-col items-center px-4 py-8 sm:py-12">
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-between gap-3">
-          <Wordmark link={false} />
-          <Badge variant="warn">Interactive demo</Badge>
+          <Badge variant="warn">Agora Setup</Badge>
         </div>
 
-        {/* Progress */}
-        {roleChosen ? (
-          <div className="mt-8">
-            <div className="flex items-center gap-2">
-              {[1, 2, 3].map((i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "flex h-1.5 flex-1 rounded-full transition-colors",
-                    i <= stepIndex ? "bg-accent" : "bg-line",
-                  )}
-                  aria-label={`Stage ${i} of 3`}
-                />
-              ))}
-            </div>
-            <p className="mt-2 text-[11.5px] text-ink-faint">
-              {role === "lecturer" ? "Lecturer" : "Student"} — stage {Math.max(stepIndex, 1)} of 3 ·{" "}
-              {STEP_TITLES[Math.max(stepIndex, 1)]}
-            </p>
-          </div>
-        ) : null}
+        <h1 className="mt-10 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
+          Who are you in this demo?
+        </h1>
 
-        {/* ---------------- Step 0: role ---------------- */}
+        {roleChosen ? <div className="mt-2" /> : null}
+
+        {/* Step 0 */}
         {stepIndex === 0 ? (
           <>
-            <h1 className="mt-10 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
-              Who are you in this demo?
-            </h1>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
               Set up your own space — it stays on this device and you get an access code to sign
               back in.
             </p>
+
             <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
@@ -236,18 +232,71 @@ export default function OnboardingPage() {
                 </p>
               </button>
             </div>
+
+            {role === "student" ? (
+              <Card className="mt-4 p-5">
+                <h2 className="mb-3 text-[20px] font-semibold text-ink">Student type</h2>
+                <p className="mt-1 text-[12px] text-ink-soft">
+                  This determines the Study Companion&apos;s tone and depth.
+                </p>
+                <div className="grid gap-2">
+                  <Label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="student-type"
+                      value="undergraduate"
+                      checked={studentType === "undergraduate"}
+                      onChange={() => setStudentType("undergraduate")}
+                      className="rounded border-primary"
+                    />
+                    <span>Undergraduate</span>
+                  </Label>
+                  <Label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="student-type"
+                      value="postgraduate"
+                      checked={studentType === "postgraduate"}
+                      onChange={() => setStudentType("postgraduate")}
+                      className="rounded border-primary"
+                    />
+                    <span>Postgraduate</span>
+                  </Label>
+                  <Label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="student-type"
+                      value="phd"
+                      checked={studentType === "phd"}
+                      onChange={() => setStudentType("phd")}
+                      className="rounded border-primary"
+                    />
+                    <span>PhD</span>
+                  </Label>
+                </div>
+                <p className="mt-2 text-[11px] text-ink-soft">
+                  Undergraduate: step-by-step, quizzes &amp; flashcards
+                  <br />
+                  Postgraduate: critical depth, literature support, concise summaries
+                  <br />
+                  PhD: junior researcher help, methodology, literature search
+                </p>
+              </Card>
+            ) : null}
+
             <Button variant="ghost" onClick={skip} className="mt-5 w-full sm:w-auto">
               Explore sample students instead
             </Button>
           </>
         ) : null}
 
-        {/* ---------------- Step 1: details ---------------- */}
+        {/* Step 1 */}
         {stepIndex === 1 && role ? (
           <>
-            <h1 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
+            <h2 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
               {role === "lecturer" ? "Lecturer details" : "Your details"}
-            </h1>
+            </h2>
+
             <Card className="mt-4 p-5">
               <div className="flex items-center gap-2.5">
                 <span className="flex size-8 items-center justify-center rounded-md bg-accent-soft text-accent">
@@ -263,6 +312,7 @@ export default function OnboardingPage() {
                   change role
                 </button>
               </div>
+
               <div className="mt-4 grid gap-4">
                 <div>
                   <Label htmlFor="ob-name">Full name *</Label>
@@ -278,8 +328,22 @@ export default function OnboardingPage() {
                     autoComplete="name"
                   />
                 </div>
+
                 {role === "student" ? (
                   <>
+                    <div>
+                      <Label htmlFor="ob-type">Student type</Label>
+                      <Select
+                        id="ob-type"
+                        value={studentType || "undergraduate"}
+                        onChange={(e) => setStudentType(e.target.value as any)}
+                        className="mt-1.5"
+                      >
+                        <option value="undergraduate">Undergraduate</option>
+                        <option value="postgraduate">Postgraduate</option>
+                        <option value="phd">PhD</option>
+                      </Select>
+                    </div>
                     <div>
                       <Label htmlFor="ob-matric">Matric number (optional)</Label>
                       <Input
@@ -288,7 +352,6 @@ export default function OnboardingPage() {
                         onChange={(e) => setMatric(e.target.value)}
                         placeholder="UMS/MEE/2024/0000"
                         className="mt-1.5"
-                        autoComplete="off"
                       />
                     </div>
                     <div>
@@ -305,9 +368,58 @@ export default function OnboardingPage() {
                           </option>
                         ))}
                       </Select>
-                      <p className="mt-1 text-[11px] text-ink-faint">
-                        Same five demo courses at every level, for now.
-                      </p>
+                    </div>
+                    <div>
+                      <Label htmlFor="ob-faculty">Faculty</Label>
+                      <Input
+                        id="ob-faculty"
+                        value={faculty}
+                        onChange={(e) => setFaculty(e.target.value)}
+                        placeholder="Science"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="ob-department">Department</Label>
+                      <Input
+                        id="ob-department"
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        placeholder="Computer Science"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="ob-programme">Programme</Label>
+                      <Input
+                        id="ob-programme"
+                        value={programme}
+                        onChange={(e) => setProgramme(e.target.value)}
+                        placeholder="B.Sc. Computer Science"
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="ob-semester">Current semester</Label>
+                      <Input
+                        id="ob-semester"
+                        type="number"
+                        value={currentSemester ?? 1}
+                        onChange={(e) => setCurrentSemester(Number(e.target.value) || undefined)}
+                        min={1}
+                        max={10}
+                        className="mt-1.5"
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="ob-cgpa">CGPA (optional)</Label>
+                      <Input
+                        id="ob-cgpa"
+                        value={cgpa || ""}
+                        onChange={(e) => setCgpa(e.target.value || undefined)}
+                        placeholder="e.g. 3.5"
+                        className="mt-1.5"
+                      />
                     </div>
                   </>
                 ) : (
@@ -327,22 +439,18 @@ export default function OnboardingPage() {
                     </Select>
                   </div>
                 )}
-                <p className="text-[11.5px] leading-relaxed text-ink-faint">
-                  Everything you enter stays in this browser only — the demo has no server and never
-                  uploads your details.
-                </p>
               </div>
             </Card>
             {error ? <p className="mt-2 text-[12px] font-medium text-danger">{error}</p> : null}
           </>
         ) : null}
 
-        {/* ---------------- Step 2: courses ---------------- */}
+        {/* Step 2 */}
         {stepIndex === 2 && role ? (
           <>
-            <h1 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
+            <h2 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
               {role === "lecturer" ? "What do you teach?" : "What are you taking?"}
-            </h1>
+            </h2>
             <div className="mt-4 grid gap-4">
               <Card className="p-5">
                 <div className="flex items-center gap-2.5">
@@ -357,7 +465,7 @@ export default function OnboardingPage() {
                   Marine Engineering · 2026/2027 First Semester · session dates are simulated.
                 </p>
                 <div className="mt-3 grid gap-2">
-                  {catalog.map((c) => {
+                  {courses.map((c: Course) => {
                     const on = picked.includes(c.id);
                     return (
                       <button
@@ -367,17 +475,13 @@ export default function OnboardingPage() {
                         aria-pressed={on}
                         className={cn(
                           "flex items-start gap-3 rounded-[10px] border p-3 text-left transition-colors",
-                          on
-                            ? "border-accent bg-accent-soft/60"
-                            : "border-line bg-surface hover:bg-sunken",
+                          on ? "border-accent bg-accent-soft/60" : "border-line bg-surface hover:bg-sunken",
                         )}
                       >
                         <span
                           className={cn(
                             "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[5px] border",
-                            on
-                              ? "border-accent bg-accent text-white"
-                              : "border-line-strong bg-surface",
+                            on ? "border-accent bg-accent text-white" : "border-line-strong bg-surface",
                           )}
                         >
                           {on ? <Check className="size-3.5" /> : null}
@@ -387,15 +491,9 @@ export default function OnboardingPage() {
                             {c.code} · {c.title}
                           </span>
                           <span className="mt-0.5 block truncate text-[11.5px] text-ink-faint">
-                            {lecturerName(c)} · {c.credits} credits · {c.semester}
+                            {person(c.lecturerId)?.name ?? "Staff"} · {c.credits} credits · {c.semester}
                           </span>
                         </span>
-                        <GraduationCap
-                          className={cn(
-                            "size-4 shrink-0",
-                            on ? "text-accent" : "text-line-strong",
-                          )}
-                        />
                       </button>
                     );
                   })}
@@ -406,12 +504,12 @@ export default function OnboardingPage() {
           </>
         ) : null}
 
-        {/* ---------------- Step 3: access code ---------------- */}
+        {/* Step 3 */}
         {stepIndex === 3 && role ? (
           <>
-            <h1 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
+            <h2 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
               Your access code
-            </h1>
+            </h2>
             <div className="mt-4 grid gap-4">
               <Card className="p-5">
                 <div className="flex items-center gap-2.5">
@@ -425,7 +523,7 @@ export default function OnboardingPage() {
                     <p className="truncate text-[12px] text-ink-faint">
                       {role === "lecturer"
                         ? `${title} (${name.trim()}) · teaching ${picked.length} courses`
-                        : `${level} · Marine Engineering · ${picked.length} courses`}
+                        : `${level} · ${studentType || "Undergraduate"} · ${picked.length} courses`}
                     </p>
                   </div>
                 </div>
@@ -461,7 +559,7 @@ export default function OnboardingPage() {
                 <p className="mt-3 text-[12px] leading-relaxed text-ink-faint">
                   Write it down or screenshot it. On this device, entering that code on the{" "}
                   <span className="font-medium text-ink-soft">login page</span> brings back your
-                  space — like a real account, stored locally in your browser.
+                  space.
                 </p>
               </Card>
               {error ? <p className="text-[12px] font-medium text-danger">{error}</p> : null}
@@ -469,14 +567,17 @@ export default function OnboardingPage() {
           </>
         ) : null}
 
-        {/* ---------------- Navigation ---------------- */}
         {roleChosen ? (
           <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <Button variant="secondary" onClick={back} className={cn("w-full", stepIndex === 1 && "hidden sm:flex")}>
+            <Button
+              variant="secondary"
+              onClick={back}
+              className={cn("w-full", stepIndex === 1 && "hidden sm:flex")}
+            >
               <ArrowLeft className="size-4" /> Back
             </Button>
             {stepIndex < 3 ? (
-              <Button onClick={next} disabled={!fieldsOK} className="w-full sm:w-auto">
+              <Button onClick={next} className="w-full sm:w-auto">
                 Continue <ArrowRight className="size-4" />
               </Button>
             ) : (

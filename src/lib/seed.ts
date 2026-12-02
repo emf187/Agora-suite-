@@ -489,6 +489,35 @@ export const attendanceSeed: AttendanceSession[] = [
   },
 ];
 
+/*
+ * Demo semester register — 24 finished classes per course, with the same
+ * attendance spread as the reference portal (some students AT RISK < 75%).
+ * Generated deterministically so every demo login sees a populated register.
+ */
+export const ATTENDANCE_CLASSES = 24;
+
+// Per-student reliability (probability of attending), aligned to the reference.
+const _attendReliability = [
+  0.958, 0.833, 0.75, 0.625, 0.917, 1.0, 0.792, 0.5, 0.875, 0.708, 0.583,
+  0.667, 0.833, 0.75, 0.917, 0.708, 0.625, 0.875, 0.792, 0.667, 0.958, 0.542,
+];
+const _attendRoster = [...cohortRoster, "stu_cr7", "stu_dp58"];
+
+for (const cid of ["mee201", "mee203", "mee205", "mee207", "mee209"]) {
+  for (let k = 1; k <= ATTENDANCE_CLASSES; k++) {
+    const presentIds = _attendRoster.filter(
+      (_, i) => k <= Math.round(_attendReliability[i] * ATTENDANCE_CLASSES),
+    );
+    attendanceSeed.push({
+      id: `att_${cid}_reg_${k}`,
+      courseId: cid,
+      date: `day-${k}`,
+      status: "closed",
+      presentIds,
+    });
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Questions & knowledge base                                          */
 /* ------------------------------------------------------------------ */
@@ -803,12 +832,39 @@ export const studyTasksSeed: StudyTask[] = [
 /* ------------------------------------------------------------------ */
 
 export const gradesSeed = [
-  { id: "gr_1", studentId: "stu_cr7", code: "MEE 101", title: "Introduction to Marine Engineering", credits: 3, semester: "2025/2026 · First", score: 74, grade: "A" as const },
-  { id: "gr_2", studentId: "stu_cr7", code: "MEE 102", title: "Engineering Drawing", credits: 2, semester: "2025/2026 · First", score: 65, grade: "B" as const },
-  { id: "gr_3", studentId: "stu_cr7", code: "MTH 101", title: "Mathematics I", credits: 3, semester: "2025/2026 · First", score: 58, grade: "C" as const },
-  { id: "gr_4", studentId: "stu_cr7", code: "PHY 101", title: "Applied Physics", credits: 3, semester: "2025/2026 · First", score: 67, grade: "B" as const },
-  { id: "gr_5", studentId: "stu_cr7", code: "CHM 101", title: "Engineering Chemistry", credits: 2, semester: "2025/2026 · First", score: 71, grade: "A" as const },
-  { id: "gr_6", studentId: "stu_cr7", code: "GST 102", title: "Engineering in Society", credits: 2, semester: "2025/2026 · First", score: 55, grade: "C" as const },
+  /* ---- 2023/2024 · First — 100 Level ---- */
+  { id: "gr_01", studentId: "stu_cr7", code: "MEE 101", title: "Introduction to Marine Engineering", credits: 3, semester: "2023/2024 · First", level: "100 Level", score: 74, grade: "A" as const, status: "passed" as const },
+  { id: "gr_02", studentId: "stu_cr7", code: "MEE 102", title: "Engineering Drawing", credits: 2, semester: "2023/2024 · First", level: "100 Level", score: 65, grade: "B" as const, status: "passed" as const },
+  { id: "gr_03", studentId: "stu_cr7", code: "MTH 101", title: "Mathematics I", credits: 3, semester: "2023/2024 · First", level: "100 Level", score: 58, grade: "C" as const, status: "passed" as const },
+  { id: "gr_04", studentId: "stu_cr7", code: "PHY 101", title: "Applied Physics", credits: 3, semester: "2023/2024 · First", level: "100 Level", score: 67, grade: "B" as const, status: "passed" as const },
+  { id: "gr_05", studentId: "stu_cr7", code: "CHM 101", title: "Engineering Chemistry", credits: 2, semester: "2023/2024 · First", level: "100 Level", score: 71, grade: "A" as const, status: "passed" as const },
+  { id: "gr_06", studentId: "stu_cr7", code: "GST 101", title: "Communication in English", credits: 2, semester: "2023/2024 · First", level: "100 Level", score: 62, grade: "B" as const, status: "passed" as const },
+
+  /* ---- 2023/2024 · Second — 100 Level (one failed course) ---- */
+  { id: "gr_07", studentId: "stu_cr7", code: "MEE 103", title: "Workshop Practice", credits: 2, semester: "2023/2024 · Second", level: "100 Level", score: 64, grade: "B" as const, status: "passed" as const },
+  { id: "gr_08", studentId: "stu_cr7", code: "MTH 102", title: "Mathematics II", credits: 3, semester: "2023/2024 · Second", level: "100 Level", score: 38, grade: "F" as const, status: "failed" as const },
+  { id: "gr_09", studentId: "stu_cr7", code: "PHY 102", title: "Physics II", credits: 2, semester: "2023/2024 · Second", level: "100 Level", score: 55, grade: "C" as const, status: "passed" as const },
+  { id: "gr_10", studentId: "stu_cr7", code: "CHM 102", title: "Chemistry II", credits: 2, semester: "2023/2024 · Second", level: "100 Level", score: 53, grade: "C" as const, status: "passed" as const },
+  { id: "gr_11", studentId: "stu_cr7", code: "GST 102", title: "Engineering in Society", credits: 2, semester: "2023/2024 · Second", level: "100 Level", score: 58, grade: "C" as const, status: "passed" as const },
+  { id: "gr_12", studentId: "stu_cr7", code: "MEE 104", title: "Engineering Materials", credits: 3, semester: "2023/2024 · Second", level: "100 Level", score: 72, grade: "A" as const, status: "passed" as const },
+
+  /* ---- 2024/2025 · First — 200 Level (MTH 102 retake) ---- */
+  { id: "gr_13", studentId: "stu_cr7", code: "MTH 102", title: "Mathematics II (Repeat)", credits: 3, semester: "2024/2025 · First", level: "200 Level", score: 51, grade: "C" as const, status: "carryover" as const, isRepeat: true },
+  { id: "gr_14", studentId: "stu_cr7", code: "MEE 201", title: "Thermodynamics I", credits: 3, semester: "2024/2025 · First", level: "200 Level", score: 68, grade: "B" as const, status: "passed" as const },
+  { id: "gr_15", studentId: "stu_cr7", code: "MEE 202", title: "Fluid Mechanics I", credits: 3, semester: "2024/2025 · First", level: "200 Level", score: 63, grade: "B" as const, status: "passed" as const },
+  { id: "gr_16", studentId: "stu_cr7", code: "MTH 201", title: "Engineering Mathematics III", credits: 3, semester: "2024/2025 · First", level: "200 Level", score: 57, grade: "C" as const, status: "passed" as const },
+  { id: "gr_17", studentId: "stu_cr7", code: "EEE 201", title: "Basic Electrical Engineering", credits: 2, semester: "2024/2025 · First", level: "200 Level", score: 66, grade: "B" as const, status: "passed" as const },
+
+  /* ---- 2024/2025 · Second — 200 Level ---- */
+  { id: "gr_18", studentId: "stu_cr7", code: "MEE 203", title: "Thermodynamics II", credits: 3, semester: "2024/2025 · Second", level: "200 Level", score: 75, grade: "A" as const, status: "passed" as const },
+  { id: "gr_19", studentId: "stu_cr7", code: "MEE 204", title: "Fluid Mechanics II", credits: 3, semester: "2024/2025 · Second", level: "200 Level", score: 61, grade: "B" as const, status: "passed" as const },
+  { id: "gr_20", studentId: "stu_cr7", code: "MTH 202", title: "Engineering Mathematics IV", credits: 3, semester: "2024/2025 · Second", level: "200 Level", score: 54, grade: "C" as const, status: "passed" as const },
+  { id: "gr_21", studentId: "stu_cr7", code: "GST 202", title: "Entrepreneurship Studies", credits: 2, semester: "2024/2025 · Second", level: "200 Level", score: 69, grade: "B" as const, status: "passed" as const },
+
+  /* ---- 2025/2026 · First — 200 Level (current session, in progress) ---- */
+  { id: "gr_22", studentId: "stu_cr7", code: "MEE 301", title: "Marine Systems Design", credits: 3, semester: "2025/2026 · First", level: "200 Level", score: 71, grade: "A" as const, status: "passed" as const },
+  { id: "gr_23", studentId: "stu_cr7", code: "MEE 302", title: "Ship Construction", credits: 3, semester: "2025/2026 · First", level: "200 Level", score: 64, grade: "B" as const, status: "passed" as const },
+  { id: "gr_24", studentId: "stu_cr7", code: "MTH 301", title: "Numerical Methods", credits: 3, semester: "2025/2026 · First", level: "200 Level", score: 59, grade: "C" as const, status: "passed" as const },
 ] as const;
 
 /* ------------------------------------------------------------------ */
