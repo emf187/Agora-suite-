@@ -32,16 +32,9 @@ async function back(page) {
 
   await page.goto(BASE, { waitUntil: 'networkidle' })
 
-  // ---------------------------------------------------------------- engine UI
-  assert(await page.locator('.engine-chip').count() === 1, 'engine status chip is visible')
-  const chip = await page.locator('.engine-chip').innerText()
-  console.log('      engine chip:', JSON.stringify(chip.trim()))
-  await page.locator('.engine-chip').click()
-  await page.waitForSelector('.engine-modal')
-  const modal = await page.locator('.engine-modal').innerText()
-  assert(modal.includes('Apache OpenOffice') && modal.includes('XLSX') && modal.includes('PPTX'), 'engine setup modal explains capabilities')
-  assert(modal.includes('Connect Apache OpenOffice or LibreOffice'), 'engine setup instructions shown')
-  await page.getByRole('button', { name: 'Done' }).click()
+  // The engine status tag was removed from the header; the engine still powers
+  // native XLSX/PPTX and conversion, so verify those capabilities directly.
+  assert(await page.locator('.engine-chip').count() === 0, 'engine tag removed from header')
 
   // ---------------------------------------------------------------- XLSX export
   await page.locator('.quick-card').nth(1).click()

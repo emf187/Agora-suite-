@@ -1,7 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { Icon } from './icons'
 import { formatWhen } from '../lib/storage'
-import { engineLabel } from '../lib/engine'
 import type { EngineHealth } from '../lib/engine'
 import type { FileKind, OfficeFile } from '../types'
 
@@ -32,7 +31,7 @@ function greeting() {
 }
 
 export function Dashboard({
-  files, engine, engineChecked, onRefreshEngine, onCreate, onCreateAttendance, onOpen,
+  files, onCreate, onCreateAttendance, onOpen,
   onStar, onDelete, onDuplicate, onRename, onImportFile, toast,
 }: Props) {
   const [tab, setTab] = useState<'recent' | 'starred' | 'all'>('recent')
@@ -41,23 +40,7 @@ export function Dashboard({
   const [renaming, setRenaming] = useState<OfficeFile | null>(null)
   const [deleting, setDeleting] = useState<OfficeFile | null>(null)
   const [renameValue, setRenameValue] = useState('')
-  const [engineOpen, setEngineOpen] = useState(false)
-  const [engineRefreshing, setEngineRefreshing] = useState(false)
   const importRef = useRef<HTMLInputElement>(null)
-
-  const engineState = !engineChecked
-    ? 'checking'
-    : !engine
-      ? 'offline'
-      : engine.engine.available
-        ? 'ready'
-        : 'warn'
-
-  async function refreshEngineModal() {
-    setEngineRefreshing(true)
-    await onRefreshEngine()
-    setEngineRefreshing(false)
-  }
 
   const visible = useMemo(() => {
     let list = [...files]
@@ -97,20 +80,6 @@ export function Dashboard({
             aria-label="Search files"
           />
         </div>
-        <button
-          className={`engine-chip ${engineState}`}
-          onClick={() => setEngineOpen(true)}
-          title="Office engine status and setup"
-        >
-          <span className="engine-dot" />
-          <span className="hide-sm">
-            {engineState === 'checking'
-              ? 'Checking engine…'
-              : engineState === 'offline'
-                ? 'Engine offline'
-                : engineLabel(engine)}
-          </span>
-        </button>
         <button className="btn outline" onClick={() => importRef.current?.click()}>
           <Icon name="upload" size={15} /> <span className="hide-sm">Import</span>
         </button>
@@ -268,88 +237,12 @@ export function Dashboard({
           </div>
         )}
 
-        <p style={{ color: 'var(--muted)', fontSize: 12, marginTop: 34 }}>
+        <p className="dash-foot">
           Autosaved locally. In the full Agora deployment, files sync to your course workspace and are visible to registered students only.
         </p>
       </main>
 
       {menuFor && <div style={{ position: 'fixed', inset: 0, zIndex: 50 }} onClick={() => setMenuFor(null)} />}
-
-      {engineOpen && (
-        <div className="modal-backdrop" onClick={() => setEngineOpen(false)}>
-          <div className="modal wide engine-modal" onClick={(e) => e.stopPropagation()}>
-            <h3>Office engine</h3>
-            <p>
-              Agora uses Apache OpenOffice or LibreOffice as a headless document engine for
-              conversion and PDF/ODF fidelity. The React editors stay in control of the UI.
-            </p>
-
-            <div className="engine-status-row">
-              <span className={`engine-dot ${engineState}`} />
-              <strong>
-                {!engineChecked
-                  ? 'Checking the engine…'
-                  : !engine
-                    ? 'Engine service is not reachable'
-                    : engine.engine.available
-                      ? `${engine.engine.name} ${engine.engine.version}`
-                      : 'Engine service online · no office binary found'}
-              </strong>
-              <button className="btn sm outline" onClick={refreshEngineModal} disabled={engineRefreshing}>
-                {engineRefreshing ? 'Checking…' : 'Refresh'}
-              </button>
-            </div>
-
-            {engine && (
-              <>
-                <div className="engine-grid">
-                  <div><span>Service</span><strong>{engine.service} {engine.version}</strong></div>
-                  <div><span>Binary</span><strong className="mono">{engine.engine.path ?? 'not found'}</strong></div>
-                  <div><span>Upload limit</span><strong>{engine.limits.maxUploadMB} MB</strong></div>
-                  <div><span>Conversion timeout</span><strong>{engine.limits.timeoutSeconds}s</strong></div>
-                </div>
-                {engine.engine.error && <p className="engine-warning">{engine.engine.error}</p>}
-                <div className="engine-caps">
-                  <div>
-                    <span className="engine-cap-label">Can convert to</span>
-                    {engine.capabilities.convert.length
-                      ? engine.capabilities.convert.map((format) => <span className="cap-tag" key={format}>{format}</span>)
-                      : <span className="muted">none until a binary is installed</span>}
-                  </div>
-                  <div>
-                    <span className="engine-cap-label">Native import / export</span>
-                    <span className="cap-tag">XLSX</span>
-                    <span className="cap-tag">PPTX</span>
-                    <span className="muted">works without OpenOffice</span>
-                  </div>
-                </div>
-              </>
-            )}
-
-            <div className="engine-setup">
-              <h4>Connect Apache OpenOffice or LibreOffice</h4>
-              <ol>
-                <li>Install Apache OpenOffice or LibreOffice on the machine that runs the engine.</li>
-                <li>Start the engine: <code>office-engine\start-engine.bat</code> (port 8100).</li>
-                <li>If <code>soffice</code> is not on PATH, set <code>SOFFICE_BIN</code> to its full path and restart.</li>
-                <li>Or run the container: <code>docker compose --profile office up -d office-engine</code>.</li>
-              </ol>
-              <p>
-                Apache OpenOffice can import DOCX/XLSX/PPTX but only writes PDF, ODF and legacy
-                binary formats. LibreOffice is recommended when you need modern Office export.
-                Native XLSX/PPTX import and export in Agora work with either, or with no binary.
-              </p>
-            </div>
-
-            <div className="modal-actions">
-              <button className="btn outline" onClick={refreshEngineModal} disabled={engineRefreshing}>
-                {engineRefreshing ? 'Checking…' : 'Recheck'}
-              </button>
-              <button className="btn primary" onClick={() => setEngineOpen(false)}>Done</button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {renaming && (
         <div className="modal-backdrop" onClick={() => setRenaming(null)}>

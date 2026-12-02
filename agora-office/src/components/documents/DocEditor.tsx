@@ -177,6 +177,11 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
       versionRef.current += 1
       setRevision((r) => r + 1)
     },
+    // Toggling a stored mark (bold/italic with no text selected) does not emit
+    // an update or selection change, so reflect every transaction in the UI.
+    onTransaction: () => {
+      setRevision((r) => r + 1)
+    },
   }, [])
 
   useEffect(() => { setTitleDraft(file.name) }, [file.name])
