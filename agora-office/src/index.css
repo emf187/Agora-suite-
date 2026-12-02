@@ -916,24 +916,29 @@ a { color: inherit; }
    Declared before print/responsive so those still win.
    ============================================================ */
 :root {
-  --paper: #f5f3ee;
-  --paper-2: #ece8df;
-  --surface: #fffefb;
-  --ink: #1b1914;
-  --ink-soft: #423d34;
-  --muted: #6f6a60;
-  --line: #e6e0d5;
-  --line-strong: #d2cabb;
-  --accent: #7c1f24;
-  --accent-hover: #94282e;
-  --accent-soft: #f4e7e4;
-  --gold: #b08a3c;
-  --gold-soft: #f6efdd;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --shadow-sm: 0 1px 2px rgba(27, 25, 20, 0.06), 0 1px 1px rgba(27, 25, 20, 0.04);
-  --shadow-md: 0 10px 30px rgba(27, 25, 20, 0.10), 0 2px 6px rgba(27, 25, 20, 0.05);
-  --shadow-lg: 0 24px 70px rgba(27, 25, 20, 0.22);
+  --paper: #e5ece0;
+  --paper-2: #eef3ea;
+  --surface: #ffffff;
+  --ink: #16211a;
+  --ink-soft: #47544c;
+  --muted: #77857b;
+  --line: #e3eadf;
+  --line-strong: #cedac6;
+  --accent: #7c5cf2;
+  --accent-hover: #6a49e0;
+  --accent-soft: #efeafe;
+  --accent-border: #d9cefb;
+  --gold: #e0a11c;
+  --gold-soft: #fbf1d8;
+  --ok: #2f9e6e;
+  --ok-soft: #e2f5ec;
+  --danger: #d1493c;
+  --danger-soft: #fbe9e6;
+  --radius: 22px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 2px rgba(22, 33, 26, 0.05);
+  --shadow-md: 0 10px 30px rgba(22, 33, 26, 0.09);
+  --shadow-lg: 0 24px 70px rgba(22, 33, 26, 0.2);
 }
 ::selection { background: #ecd9d5; }
 
@@ -1159,4 +1164,184 @@ a { color: inherit; }
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+/* ============================================================
+   Agora — sage & violet theme (shared with the portal)
+   Soft sage canvas, white floating cards, violet actions,
+   mint/amber highlights. Dark palette follows the system.
+   ============================================================ */
+:root {
+  --paper: #e5ece0;
+  --paper-2: #eef3ea;
+  --surface: #ffffff;
+  --ink: #16211a;
+  --ink-soft: #47544c;
+  --muted: #77857b;
+  --line: #e3eadf;
+  --line-strong: #cedac6;
+  --accent: #7c5cf2;
+  --accent-hover: #6a49e0;
+  --accent-soft: #efeafe;
+  --accent-border: #d9cefb;
+  --gold: #e0a11c;
+  --gold-soft: #fbf1d8;
+  --ok: #2f9e6e;
+  --ok-soft: #e2f5ec;
+  --danger: #d1493c;
+  --danger-soft: #fbe9e6;
+  --radius: 22px;
+  --radius-sm: 12px;
+  --shadow-sm: 0 1px 2px rgba(22, 33, 26, 0.05);
+  --shadow-md: 0 10px 30px rgba(22, 33, 26, 0.09);
+  --shadow-lg: 0 24px 70px rgba(22, 33, 26, 0.2);
+}
+
+::selection { background: rgba(124, 92, 242, 0.22); }
+
+/* Primary actions: solid violet, no warm gradient */
+.btn.primary,
+.btn.primary:hover {
+  background: var(--accent);
+  box-shadow: 0 1px 2px rgba(22, 33, 26, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.outline { background: var(--surface); }
+.btn.outline:hover { background: var(--paper-2); }
+
+/* Topbar / brand */
+.topbar {
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.4);
+}
+.brand-mark {
+  background: var(--accent);
+  box-shadow: 0 2px 6px rgba(124, 92, 242, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+.avatar {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+/* Cards: clean white, large radius, soft shadow */
+.quick-card,
+.file-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+.quick-card:hover,
+.file-card:hover { box-shadow: var(--shadow-md); }
+.quick-card::after { opacity: 0.12; }
+.quick-icon { border-radius: 12px; }
+.file-icon { border-radius: 11px; }
+.file-card::before { background: var(--line); }
+.file-card:has(.file-icon.doc)::before { background: var(--accent); }
+.file-card:has(.file-icon.sheet)::before { background: var(--ok); }
+.file-card:has(.file-icon.slides)::before { background: var(--gold); }
+
+/* Segmented control */
+.seg { background: var(--paper-2); border-color: var(--line); }
+.seg button.on { background: var(--surface); }
+
+/* Ecosystem banner */
+.eco {
+  background: var(--accent-soft);
+  border-color: var(--accent-border);
+}
+.eco-badge {
+  background: var(--surface);
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+/* Editor chrome */
+.editor-topbar,
+.toolbar,
+.sheet-footer,
+.sheet-tabs,
+.doc-statusbar { background: var(--surface); }
+.tool:hover { background: var(--paper-2); }
+.tool.on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent-border);
+}
+
+/* Document canvas */
+.doc-scroll {
+  background:
+    radial-gradient(circle at 1px 1px, rgba(22, 33, 26, 0.06) 1px, transparent 0) 0 0 / 24px 24px,
+    linear-gradient(180deg, var(--paper-2), var(--paper));
+}
+.page-sheet { border-color: var(--line-strong); }
+.doc-content th { background: var(--paper-2); }
+
+/* Sheets */
+.sheet-grid th { background: var(--paper-2); }
+.sheet-grid td.rowhead { background: var(--paper); }
+.sheet-grid td.sel { background: var(--accent-soft); }
+.sheet-grid td.in-range { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.sheet-grid td input { background: var(--surface); color: var(--ink); }
+.sheet-filter-bar {
+  background: var(--gold-soft);
+  border-color: var(--line);
+  color: #8a6a1f;
+}
+.chart-bar { background: var(--accent); }
+
+/* Slides */
+.slide-rail,
+.slide-inspector { background: var(--surface); }
+.slide-stage,
+.slide-sorter {
+  background: radial-gradient(circle at 50% 0%, var(--paper-2), var(--paper));
+}
+
+/* Empty / overlays */
+.empty { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.modal { border-radius: 20px; }
+.modal-backdrop { background: rgba(15, 21, 18, 0.42); }
+.present-notes strong { color: var(--gold); }
+.present-slide .rule { background: var(--gold); }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0f1512;
+    --paper-2: #202823;
+    --surface: #181f1b;
+    --ink: #eef2ec;
+    --ink-soft: #b7c2b9;
+    --muted: #8b988f;
+    --line: #26302a;
+    --line-strong: #37453c;
+    --accent: #a68bff;
+    --accent-soft: #241d3a;
+    --accent-hover: #bda8ff;
+    --accent-border: #3a2f5c;
+    --gold: #e4c877;
+    --gold-soft: #2a2314;
+    --ok: #34d399;
+    --ok-soft: #11291f;
+    --danger: #f0857a;
+    --danger-soft: #2c1815;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 24px 70px rgba(0, 0, 0, 0.65);
+  }
+  .topbar { background: color-mix(in srgb, var(--paper) 82%, transparent); }
+  .doc-scroll {
+    background:
+      radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 0) 0 0 / 24px 24px,
+      linear-gradient(180deg, var(--paper-2), var(--paper));
+  }
+  .slide-stage,
+  .slide-sorter {
+    background: radial-gradient(circle at 50% 0%, var(--paper-2), var(--paper));
+  }
+  .sheet-grid td.sel { background: var(--accent-soft); }
+  .sheet-grid td.in-range { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+  .page-sheet { border-color: var(--line-strong); }
+  .sheet-filter-bar { color: var(--gold); }
 }
