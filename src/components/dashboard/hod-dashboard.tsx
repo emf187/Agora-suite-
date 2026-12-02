@@ -82,7 +82,7 @@ export function HodDashboard() {
   return (
     <div className="flex flex-col gap-5">
       {/* Welcome */}
-      <section className="rounded-[10px] border border-line bg-surface p-5 sm:p-6">
+      <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-[12.5px] font-medium text-accent">{greeting(now)},</p>
@@ -304,7 +304,7 @@ function Stat({
     <Link
       href={href}
       className={cn(
-        "rounded-[10px] border p-4 transition-colors",
+        "rounded-3xl border p-4 transition-colors",
         tone === "warn"
           ? "border-warn-ink/20 bg-warn-soft/60 hover:bg-warn-soft"
           : "border-line bg-surface hover:bg-sunken",

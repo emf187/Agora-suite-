@@ -86,7 +86,7 @@ export function AcademicRecord({
         </div>
 
         {outstanding.length > 0 ? (
-          <div className="mt-4 flex items-start gap-2 rounded-[8px] border border-warn-ink/20 bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-warn-ink/20 bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">
             <TriangleAlert className="mt-0.5 size-3.5 shrink-0" />
             <span>
               {outstanding.length} outstanding carryover
@@ -103,7 +103,7 @@ export function AcademicRecord({
         </div>
 
         {calcOpen ? (
-          <div className="mt-4 rounded-[10px] border border-line bg-sunken/50 p-3">
+          <div className="mt-4 rounded-3xl border border-line bg-sunken/50 p-3">
             <p className="text-[12px] font-medium text-ink">GPA calculator (what-if)</p>
             <p className="mt-0.5 text-[11.5px] text-ink-faint">
               Add courses you expect this semester to preview your GPA and projected CGPA.
@@ -275,7 +275,7 @@ function Stat({
   return (
     <div
       className={cn(
-        "rounded-[10px] border p-3",
+        "rounded-3xl border p-3",
         tone === "warn" ? "border-warn-ink/20 bg-warn-soft/40" : "border-line bg-surface",
       )}
     >
@@ -294,7 +294,7 @@ function Stat({
 
 function MiniStat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="rounded-[8px] border border-line bg-surface px-3 py-2">
+    <div className="rounded-xl border border-line bg-surface px-3 py-2">
       <p
         className={cn(
           "text-[16px] font-semibold tabular-nums leading-none",

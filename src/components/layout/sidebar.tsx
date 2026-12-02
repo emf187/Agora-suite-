@@ -20,7 +20,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav aria-label="Primary" className="flex-1 overflow-y-auto px-2.5 py-3">
-        <p className="px-2 pb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+        <p className="px-2 pb-2 text-[11px] font-medium text-ink-faint">
           {persona === "myself" ? PERSONA_META[persona].label : `${PERSONA_META[persona].label} space`}
         </p>
         <ul className="flex flex-col gap-0.5">
@@ -33,16 +33,16 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] font-medium transition-colors outline-none",
+                    "group flex items-center gap-2.5 rounded-2xl px-3 py-2.5 text-[13px] font-medium transition-colors outline-none",
                     active
-                      ? "bg-accent text-white shadow-sm"
+                      ? "bg-ink text-surface shadow-sm"
                       : "text-ink-soft hover:bg-sunken hover:text-ink",
                   )}
                 >
                   <Icon
                     className={cn(
                       "size-4 shrink-0 transition-colors",
-                      active ? "text-white" : "text-ink-faint group-hover:text-ink-soft",
+                      active ? "text-surface" : "text-ink-faint group-hover:text-ink-soft",
                     )}
                   />
                   <span className="flex-1">{item.label}</span>

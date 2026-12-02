@@ -143,7 +143,7 @@ export default function LoginPage() {
                     onClick={() => setAccountType(t.id)}
                     aria-pressed={active}
                     className={cn(
-                      "flex items-start gap-3 rounded-[10px] border p-3.5 text-left transition-colors",
+                      "flex items-start gap-3 rounded-3xl border p-3.5 text-left transition-colors",
                       active
                         ? "border-accent bg-accent-soft/60"
                         : "border-line bg-surface hover:bg-sunken",
@@ -218,7 +218,7 @@ export default function LoginPage() {
                 {busy ? "Signing in…" : "Sign in"}
               </Button>
 
-              <div className="mt-3 rounded-[8px] bg-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
+              <div className="mt-3 rounded-xl bg-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
                 Demo accounts · password <span className="font-mono text-ink-soft">AgoraDemo123!</span>
                 <br />
                 Lecturer <span className="font-mono text-ink-soft">STF-CS-001</span> · Student{" "}

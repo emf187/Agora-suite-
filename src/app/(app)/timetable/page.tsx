@@ -86,7 +86,7 @@ function TimetableView() {
             <p className="mb-2 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">
               {DAYS[d]}
             </p>
-            <div className="flex flex-1 flex-col gap-2 rounded-[10px] bg-sunken/40 p-2">
+            <div className="flex flex-1 flex-col gap-2 rounded-3xl bg-sunken/40 p-2">
               {(slotsByDay.get(d) ?? []).map((slot) => (
                 <SlotCard
                   key={slot.id}

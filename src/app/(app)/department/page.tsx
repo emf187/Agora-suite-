@@ -185,7 +185,7 @@ function MiniStat({
   value: string;
 }) {
   return (
-    <div className="rounded-[10px] border border-line bg-surface p-4">
+    <div className="rounded-3xl border border-line bg-surface p-4">
       <Icon className="size-4 text-ink-faint" />
       <p className="mt-2 text-[20px] font-semibold tabular-nums leading-none text-ink">{value}</p>
       <p className="mt-1.5 text-[11.5px] leading-snug text-ink-faint">{label}</p>

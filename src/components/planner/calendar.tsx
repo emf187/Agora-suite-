@@ -75,7 +75,7 @@ export function MonthCalendar({
   const selectedSlot = byDate.get(selectedKey) ?? { tasks: [], deadlines: [] };
 
   return (
-    <div className="rounded-[10px] border border-line bg-surface">
+    <div className="rounded-3xl border border-line bg-surface">
       {/* Month header */}
       <div className="flex items-center justify-between border-b border-line px-3 py-2.5">
         <button

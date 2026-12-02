@@ -215,7 +215,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="mt-12 rounded-[10px] border border-line bg-surface p-4 sm:p-5">
+        <section className="mt-12 rounded-3xl border border-line bg-surface p-4 sm:p-5">
           <div className="flex items-start gap-3">
             <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
             <div>

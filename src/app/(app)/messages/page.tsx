@@ -179,7 +179,7 @@ function MessagesView() {
             />
           </div>
         ) : (
-          <div className="flex items-center justify-center rounded-[10px] border border-dashed border-line-strong p-10 text-ink-faint">
+          <div className="flex items-center justify-center rounded-3xl border border-dashed border-line-strong p-10 text-ink-faint">
             <MessagesSquare className="mr-2 size-5" /> Pick a conversation
           </div>
         )}

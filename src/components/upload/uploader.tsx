@@ -98,7 +98,7 @@ export function Uploader({
   };
 
   return (
-    <div className={cn("rounded-[10px] border border-line bg-surface p-4", className)}>
+    <div className={cn("rounded-3xl border border-line bg-surface p-4", className)}>
       {!file ? (
         <div
           role="button"

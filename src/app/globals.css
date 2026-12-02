@@ -4,52 +4,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* Palette — "brown & teal"                                            */
+/* Palette — "sage & violet"                                           */
+/* Soft sage canvas, white cards, violet accent, mint highlights.      */
 /* Raw variables flip in .dark; the @theme mapping below stays inline. */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #f4f1ea;
+  --bg: #e5ece0;
   --surface: #ffffff;
-  --sunken: #ece7dc;
-  --ink: #1d2b28;
-  --ink-soft: #46524e;
-  --ink-faint: #6c7773;
-  --line: #e4dfd3;
-  --line-strong: #cfc8b9;
+  --sunken: #eef3ea;
+  --ink: #16211a;
+  --ink-soft: #47544c;
+  --ink-faint: #77857b;
+  --line: #e3eadf;
+  --line-strong: #cedac6;
 
-  --accent: #0f766e;
-  --accent-hover: #0b5f59;
-  --accent-soft: #e3f3ef;
-  --accent-border: #b6ded7;
+  --accent: #7c5cf2;
+  --accent-hover: #6a49e0;
+  --accent-soft: #efeafe;
+  --accent-border: #d9cefb;
 
-  --brown: #8a5a3b;
-  --brown-soft: #f3e8dc;
+  --mint: #3fbd7e;
+  --mint-soft: #e2f7ec;
 
-  --success: #157f63;
-  --success-soft: #e2f3ec;
-  --danger: #b23a2e;
-  --danger-soft: #f8e7e3;
-  --warn-soft: #f6efdc;
-  --warn-ink: #8a6a1f;
+  --success: #2f9e6e;
+  --success-soft: #e2f5ec;
+  --danger: #d1493c;
+  --danger-soft: #fbe9e6;
+  --warn-soft: #fbf1d8;
+  --warn-ink: #9a6b16;
 }
 
 .dark {
-  --bg: #12110f;
-  --surface: #1b1a17;
-  --sunken: #24221d;
-  --ink: #f2efe7;
-  --ink-soft: #c6c0b4;
-  --ink-faint: #928c80;
-  --line: #2e2b25;
-  --line-strong: #403b32;
+  --bg: #0f1512;
+  --surface: #181f1b;
+  --sunken: #202823;
+  --ink: #eef2ec;
+  --ink-soft: #b7c2b9;
+  --ink-faint: #8b988f;
+  --line: #26302a;
+  --line-strong: #37453c;
 
-  --accent: #2dd4bf;
-  --accent-hover: #5eead4;
-  --accent-soft: #12302c;
-  --accent-border: #1f4f48;
+  --accent: #a68bff;
+  --accent-hover: #bda8ff;
+  --accent-soft: #241d3a;
+  --accent-border: #3a2f5c;
 
-  --brown: #c9a07a;
-  --brown-soft: #2a211a;
+  --mint: #34d399;
+  --mint-soft: #11291f;
 
   --success: #34d399;
   --success-soft: #11291f;
@@ -77,8 +78,8 @@
   --color-accent-soft: var(--accent-soft);
   --color-accent-border: var(--accent-border);
 
-  --color-brown: var(--brown);
-  --color-brown-soft: var(--brown-soft);
+  --color-mint: var(--mint);
+  --color-mint-soft: var(--mint-soft);
 
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
@@ -87,7 +88,7 @@
   --color-warn-soft: var(--warn-soft);
   --color-warn-ink: var(--warn-ink);
 
-  --radius-card: 16px;
+  --radius-card: 24px;
 }
 
 :root {

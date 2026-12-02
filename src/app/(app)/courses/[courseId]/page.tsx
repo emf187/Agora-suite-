@@ -51,7 +51,7 @@ function CoursePage({ params }: { params: Promise<{ courseId: string }> }) {
 }
 
 function CourseSkeleton() {
-  return <div className="h-[60vh] rounded-[10px] bg-sunken/40" />;
+  return <div className="h-[60vh] rounded-3xl bg-sunken/40" />;
 }
 
 function CourseCourse({ courseId }: { courseId: string }) {
@@ -157,7 +157,7 @@ function CourseCourse({ courseId }: { courseId: string }) {
       />
 
       {/* Course meta strip */}
-      <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-[10px] border border-line bg-surface px-4 py-3 text-[12.5px] text-ink-soft">
+      <div className="mb-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-3xl border border-line bg-surface px-4 py-3 text-[12.5px] text-ink-soft">
         <span className="inline-flex items-center gap-1.5">
           <Users className="size-3.5 text-ink-faint" /> {c.enrolledCount} students
         </span>

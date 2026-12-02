@@ -208,7 +208,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => pickRole("student")}
-                className="group rounded-[10px] border border-line bg-surface p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/40"
+                className="group rounded-3xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/40"
               >
                 <span className="flex size-9 items-center justify-center rounded-md bg-accent-soft text-accent">
                   <GraduationCap className="size-4.5" />
@@ -221,7 +221,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => pickRole("lecturer")}
-                className="group rounded-[10px] border border-line bg-surface p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/40"
+                className="group rounded-3xl border border-line bg-surface p-4 text-left transition-colors hover:border-accent hover:bg-accent-soft/40"
               >
                 <span className="flex size-9 items-center justify-center rounded-md bg-accent-soft text-accent">
                   <ClipboardCheck className="size-4.5" />
@@ -474,7 +474,7 @@ export default function OnboardingPage() {
                         onClick={() => toggleCourse(c.id)}
                         aria-pressed={on}
                         className={cn(
-                          "flex items-start gap-3 rounded-[10px] border p-3 text-left transition-colors",
+                          "flex items-start gap-3 rounded-3xl border p-3 text-left transition-colors",
                           on ? "border-accent bg-accent-soft/60" : "border-line bg-surface hover:bg-sunken",
                         )}
                       >
@@ -528,7 +528,7 @@ export default function OnboardingPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 rounded-[10px] border border-line bg-sunken p-4 text-center">
+                <div className="mt-4 rounded-3xl border border-line bg-sunken p-4 text-center">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
                     Demo access code
                   </p>

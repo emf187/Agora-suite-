@@ -49,7 +49,7 @@ export default function OfficePage() {
           </div>
 
           {!isLecturer ? (
-            <p className="mt-4 rounded-[8px] bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">
+            <p className="mt-4 rounded-xl bg-warn-soft px-3 py-2 text-[12px] text-warn-ink">
               The Office Suite is available to lecturer accounts only. You are currently viewing as
               a student.
             </p>

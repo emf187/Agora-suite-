@@ -285,7 +285,7 @@ function LecturerRadar() {
       </Card>
 
       {openSession ? (
-        <div className="flex items-center gap-2 rounded-[10px] border border-success/25 bg-success-soft/40 px-4 py-3 text-[13px] text-success">
+        <div className="flex items-center gap-2 rounded-3xl border border-success/25 bg-success-soft/40 px-4 py-3 text-[13px] text-success">
           <span className="relative flex size-2">
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
             <span className="relative inline-flex size-2 rounded-full bg-success" />
@@ -491,7 +491,7 @@ function StudentPresence() {
         />
         <Stat label="Time in class" value={fmtDwell(dwellMs)} tone={eligible ? "success" : "neutral"} />
         <Stat label="Required" value="20 min" tone="neutral" />
-        <div className="rounded-[10px] border border-line bg-surface p-3">
+        <div className="rounded-3xl border border-line bg-surface p-3">
           <p className="mb-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-faint">
             Status
           </p>
@@ -511,7 +511,7 @@ function StudentPresence() {
           does not count.
         </p>
         {openSession ? (
-          <div className="mt-2 flex items-center gap-2 rounded-[8px] border border-success/25 bg-success-soft/40 px-3 py-2 text-[12px] text-success">
+          <div className="mt-2 flex items-center gap-2 rounded-xl border border-success/25 bg-success-soft/40 px-3 py-2 text-[12px] text-success">
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
               <span className="relative inline-flex size-2 rounded-full bg-success" />
@@ -551,7 +551,7 @@ function Stat({
           ? "text-danger"
           : "text-ink";
   return (
-    <div className="rounded-[10px] border border-line bg-surface p-3">
+    <div className="rounded-3xl border border-line bg-surface p-3">
       <p className={cn("text-[20px] font-semibold tabular-nums leading-none", toneClass)}>{value}</p>
       <p className="mt-1.5 text-[11px] leading-snug text-ink-faint">{label}</p>
     </div>

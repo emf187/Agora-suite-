@@ -105,7 +105,7 @@ export function GroupChat({
   };
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-[10px] border border-line bg-surface">
+    <div className="flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-surface">
       {/* Header */}
       <div className="flex items-center gap-2.5 border-b border-line px-4 py-3">
         <span className="flex size-8 items-center justify-center rounded-lg bg-accent-soft text-accent">

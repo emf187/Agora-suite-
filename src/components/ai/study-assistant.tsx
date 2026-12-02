@@ -127,7 +127,7 @@ export function AIAssistant({
   const ready = aiReady(config);
 
   return (
-    <div className={cn("flex flex-col overflow-hidden rounded-[10px] border border-line bg-surface", className)}>
+    <div className={cn("flex flex-col overflow-hidden rounded-3xl border border-line bg-surface", className)}>
       {/* Header */}
       <div className="flex items-center gap-2 border-b border-line px-3.5 py-2.5">
         <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
