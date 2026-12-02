@@ -87,15 +87,21 @@ export function StudentDashboard() {
               {state.persona === "rep" ? <Badge variant="accent">Course Rep — MEE 203</Badge> : null}
             </div>
           </div>
-          <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:flex sm:flex-row">
-            <QuickAction href="/messages?group=mee203" icon={MessagesSquare} label="Ask a question" primary />
+          <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:flex-row">
+            <QuickAction
+              href="/messages?group=mee203"
+              icon={MessagesSquare}
+              label="Ask a question"
+              primary
+              className="col-span-2 sm:col-span-1"
+            />
             <QuickAction href="/library" icon={ClipboardList} label="My Library" />
             <QuickAction href="/planner" icon={CalendarClock} label="Planner" />
           </div>
         </div>
       </section>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Today */}
         <Card className="lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-4">
@@ -171,7 +177,7 @@ export function StudentDashboard() {
         </Card>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* My courses */}
         <Card className="lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-4">
@@ -278,20 +284,23 @@ function QuickAction({
   icon: Icon,
   label,
   primary,
+  className,
 }: {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   primary?: boolean;
+  className?: string;
 }) {
   return (
     <Link
       href={href}
       className={cn(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-medium transition-colors",
+        "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-[12.5px] font-medium transition-colors",
         primary
           ? "border-accent-border bg-accent-soft text-accent hover:bg-accent-border/40"
           : "border-line-strong bg-surface text-ink-soft hover:bg-sunken hover:text-ink",
+        className,
       )}
     >
       <Icon className="size-3.5" />
@@ -314,9 +323,9 @@ function TodaySlot({ slot, nowMs }: { slot: TimetableSlot; nowMs: number }) {
   return (
     <Link
       href={`/courses/${slot.courseId}`}
-      className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-sunken/60"
+      className="flex items-center gap-2 px-4 py-3 transition-colors hover:bg-sunken/60 sm:gap-3 sm:px-5"
     >
-      <div className="w-20 shrink-0">
+      <div className="w-14 shrink-0 sm:w-20">
         <p className="text-[13px] font-semibold tabular-nums text-ink">{slot.start}</p>
         <p className="text-[11px] tabular-nums text-ink-faint">{slot.end}</p>
       </div>
@@ -324,15 +333,18 @@ function TodaySlot({ slot, nowMs }: { slot: TimetableSlot; nowMs: number }) {
         <p className="truncate text-[13px] font-medium text-ink">
           {c?.code} · {c?.title}
         </p>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[12px] text-ink-faint">
-          {person(c?.lecturerId ?? "")?.name}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-faint">
+          <span className="truncate">{person(c?.lecturerId ?? "")?.name}</span>
           <span className="inline-flex items-center gap-1">
-            <MapPin className="size-3" />
+            <MapPin className="size-3 shrink-0" />
             {slot.venue}
           </span>
         </p>
       </div>
-      <Badge variant={status === "now" ? "accent" : status === "upcoming" ? "neutral" : "outline"}>
+      <Badge
+        variant={status === "now" ? "accent" : status === "upcoming" ? "neutral" : "outline"}
+        className="shrink-0"
+      >
         {status === "now" ? "In progress" : status === "upcoming" ? "Upcoming" : "Completed"}
       </Badge>
     </Link>

@@ -80,7 +80,7 @@ function TimetableView() {
         </span>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
         {[1, 2, 3, 4, 5].map((d) => (
           <div key={d} className="flex flex-col">
             <p className="mb-2 px-1 text-[11.5px] font-semibold uppercase tracking-wide text-ink-faint">
@@ -233,7 +233,7 @@ function SlotEditorDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div>
             <Label htmlFor="tt-course">Course</Label>
             <Select

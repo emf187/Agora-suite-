@@ -184,7 +184,7 @@ function PlannerView() {
         </Card>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <MonthCalendar
           tasks={myTasks as CalendarTask[]}
           deadlines={deadlines}
@@ -317,7 +317,7 @@ function AddTaskDialog({
           <DialogTitle>Add a study task</DialogTitle>
           <DialogDescription>One focused block is enough to start.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           <div>
             <Label htmlFor="task-title">What will you work on?</Label>
             <input

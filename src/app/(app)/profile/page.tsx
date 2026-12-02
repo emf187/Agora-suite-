@@ -89,7 +89,7 @@ function ProfileView() {
         description="Your demo identity, academic record and AI assistant settings. Everything here is fictional demo data."
       />
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Identity */}
         <Card className="p-5 lg:col-span-2">
           <div className="flex items-start gap-4">
@@ -101,7 +101,7 @@ function ProfileView() {
                 {isStudentKind ? <Badge variant="outline">{viewer.level}</Badge> : null}
                 <Badge variant="neutral">Marine Engineering</Badge>
               </div>
-              <div className="mt-3 grid gap-2 text-[12.5px] text-ink-soft">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-[12.5px] text-ink-soft">
                 {isStudentKind ? (
                   <span className="inline-flex items-center gap-1.5">
                     <IdCard className="size-3.5 text-ink-faint" /> Matric no:{" "}

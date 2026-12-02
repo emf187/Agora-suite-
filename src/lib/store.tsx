@@ -400,6 +400,15 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
   const viewer = useMemo(() => {
     if (state.persona === "myself" && state.customProfile) return state.customProfile;
     if (state.persona === "myself_lecturer" && state.customLecturer) return state.customLecturer;
+    // Demo fallback: a "myself" identity that never finished onboarding should
+    // still land on a real student/lecturer record, not whichever person is first.
+    if (state.persona === "myself_lecturer") {
+      return (
+        seed.people.find((p) => p.id === seed.PERSONAS.lecturer) ??
+        seed.people.find((p) => p.role === "lecturer") ??
+        seed.people[0]
+      );
+    }
     return seed.people.find((p) => p.id === viewerId) ?? state.customProfile ?? seed.people[0];
   }, [viewerId, state.persona, state.customProfile, state.customLecturer]);
 
@@ -527,7 +536,10 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           );
         }
         if (state.persona === "myself_lecturer") {
-          return state.teaching.includes(courseId);
+          if (state.teaching.length) return state.teaching.includes(courseId);
+          return seed.courses.some(
+            (c: Course) => c.id === courseId && c.lecturerId === seed.PERSONAS.lecturer,
+          );
         }
         // HOD sees everything in the department
         return seed.courses.some((c: Course) => c.id === courseId);

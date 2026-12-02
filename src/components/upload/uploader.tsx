@@ -171,7 +171,7 @@ export function Uploader({
             <Progress value={progress} tone={progress >= 100 ? "success" : "accent"} />
           ) : null}
 
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <Label htmlFor="up-title">Title</Label>
               <Input

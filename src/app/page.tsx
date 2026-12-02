@@ -162,7 +162,7 @@ export default function LandingPage() {
           <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
             …or step into a sample role
           </p>
-          <div className="mt-3 grid gap-2.5 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {personas.map((p) => {
               const meta = PERSONA_META[p];
               const me = person(meta.personId);
@@ -204,7 +204,7 @@ export default function LandingPage() {
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
             What this demo demonstrates
           </h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {PILLARS.map((pillar) => (
               <Card key={pillar.title} className="p-4">
                 <pillar.icon className="size-4 text-accent" />

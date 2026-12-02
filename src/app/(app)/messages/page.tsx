@@ -100,7 +100,7 @@ function MessagesView() {
         description="One group per course, plus the department level channel. Ask questions about a course where the people offering it and your lecturer can answer."
       />
 
-      <div className="grid gap-4 lg:grid-cols-[290px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[290px_1fr]">
         {/* ---- Group list ---- */}
         <Card className={cn("overflow-hidden", active && "hidden lg:block")}>
           <div className="border-b border-line px-4 py-3">

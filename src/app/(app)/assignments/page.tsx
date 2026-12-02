@@ -108,7 +108,7 @@ function AssignmentsView() {
           />
         </Card>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {mine.map((a) => {
             const c = course(a.courseId);
             const due = formatDeadline(a.deadline, now);
@@ -160,7 +160,7 @@ function AssignmentsView() {
                       <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
                         Class roster — tap a student to review &amp; give feedback
                       </p>
-                      <div className="grid gap-2 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         {roster.map((sid) => {
                           const st = state.assignmentStatuses.find(
                             (x) => x.assignmentId === a.id && x.studentId === sid,
@@ -299,7 +299,7 @@ function PublishForm({
         });
       }}
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="pub-course">Course</Label>
           <select

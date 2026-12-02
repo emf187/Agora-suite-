@@ -132,7 +132,7 @@ export default function LoginPage() {
               Pick the one that describes you. You can switch types after logout.
             </p>
 
-            <div className="mt-5 grid gap-2.5">
+            <div className="mt-5 grid grid-cols-1 gap-2.5">
               {TYPES.map((t) => {
                 const active = accountType === t.id;
                 const Icon = t.icon;

@@ -93,7 +93,7 @@ function LibraryView() {
         description="Your personal files — notes, past papers, summaries you upload — plus every assignment on your desk this session. The study assistant is tuned to your courses."
       />
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Tabs defaultValue="files">
             <TabsList className="mb-4 border-b-0">
@@ -123,7 +123,7 @@ function LibraryView() {
                 />
               ) : null}
 
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {myItems.map((item) => (
                   <LibraryItemCard
                     key={item.id}

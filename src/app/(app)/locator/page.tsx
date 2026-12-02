@@ -483,7 +483,7 @@ function StudentPresence() {
         </div>
       </Card>
 
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
         <Stat
           label="Your distance"
           value={myDistance == null ? "—" : `${myDistance.toFixed(1)} m`}

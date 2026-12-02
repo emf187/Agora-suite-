@@ -204,7 +204,7 @@ export default function OnboardingPage() {
               back in.
             </p>
 
-            <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => pickRole("student")}
@@ -239,7 +239,7 @@ export default function OnboardingPage() {
                 <p className="mt-1 text-[12px] text-ink-soft">
                   This determines the Study Companion&apos;s tone and depth.
                 </p>
-                <div className="grid gap-2">
+                <div className="grid grid-cols-1 gap-2">
                   <Label className="flex items-center gap-2 cursor-pointer">
                     <input
                       type="radio"
@@ -313,7 +313,7 @@ export default function OnboardingPage() {
                 </button>
               </div>
 
-              <div className="mt-4 grid gap-4">
+              <div className="mt-4 grid grid-cols-1 gap-4">
                 <div>
                   <Label htmlFor="ob-name">Full name *</Label>
                   <Input
@@ -451,7 +451,7 @@ export default function OnboardingPage() {
             <h2 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
               {role === "lecturer" ? "What do you teach?" : "What are you taking?"}
             </h2>
-            <div className="mt-4 grid gap-4">
+            <div className="mt-4 grid grid-cols-1 gap-4">
               <Card className="p-5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-8 items-center justify-center rounded-md bg-accent-soft text-accent">
@@ -464,7 +464,7 @@ export default function OnboardingPage() {
                 <p className="mt-1 text-[11.5px] text-ink-faint">
                   Marine Engineering · 2026/2027 First Semester · session dates are simulated.
                 </p>
-                <div className="mt-3 grid gap-2">
+                <div className="mt-3 grid grid-cols-1 gap-2">
                   {courses.map((c: Course) => {
                     const on = picked.includes(c.id);
                     return (
@@ -510,7 +510,7 @@ export default function OnboardingPage() {
             <h2 className="mt-8 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
               Your access code
             </h2>
-            <div className="mt-4 grid gap-4">
+            <div className="mt-4 grid grid-cols-1 gap-4">
               <Card className="p-5">
                 <div className="flex items-center gap-2.5">
                   <span className="flex size-8 items-center justify-center rounded-md bg-accent-soft text-accent">

@@ -295,7 +295,7 @@ export function AIConfigWidget({
       <p className="mb-2 flex items-center gap-1.5 text-[12px] font-semibold text-ink">
         <Zap className="size-3.5 text-accent" /> Connect a free AI provider
       </p>
-      <div className="grid gap-2.5">
+      <div className="grid grid-cols-1 gap-2.5">
         <div className="grid grid-cols-2 gap-2">
           <div>
             <label className="mb-1 block text-[11.5px] font-medium text-ink-soft">Provider</label>

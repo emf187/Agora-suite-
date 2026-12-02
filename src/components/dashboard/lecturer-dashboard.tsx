@@ -236,7 +236,7 @@ export function LecturerDashboard() {
             />
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Assignment pipeline */}
             <Card className="lg:col-span-2">
               <div className="flex items-center justify-between px-5 pt-4">
@@ -325,7 +325,7 @@ export function LecturerDashboard() {
             </Card>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Open questions */}
             <Card className="lg:col-span-2">
               <div className="flex items-center justify-between px-5 pt-4">

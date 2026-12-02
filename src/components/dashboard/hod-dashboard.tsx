@@ -140,7 +140,7 @@ export function HodDashboard() {
         </Card>
       ) : null}
 
-      <div className="grid gap-5 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Course health table */}
         <Card className="lg:col-span-2">
           <div className="flex items-center justify-between px-5 pt-4">

@@ -89,7 +89,7 @@ function AnnouncementsView() {
           />
         </Card>
       ) : (
-        <div className="mt-5 grid gap-3">
+        <div className="mt-5 grid grid-cols-1 gap-3">
           {visible.map((a) => {
             const c = a.courseId ? seed.courses.find((x) => x.id === a.courseId) : undefined;
             const mine = a.authorId === viewer.id;
@@ -142,7 +142,7 @@ function Composer({
     <Card className="p-5">
       <p className="text-[13.5px] font-semibold text-ink">Post an announcement</p>
 
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {/* Scope */}
         <div className="grid grid-cols-2 gap-2">
           {(

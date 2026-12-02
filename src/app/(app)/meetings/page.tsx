@@ -73,7 +73,7 @@ function MeetingsView() {
             />
           </Card>
         ) : (
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-3">
             {pending.map((m) => (
               <MeetingCard
                 key={m.id}
@@ -116,7 +116,7 @@ function MeetingsView() {
           <h2 className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold uppercase tracking-wide text-ink-faint">
             <CalendarCheck className="size-3.5" /> Responded
           </h2>
-          <div className="grid gap-3">
+          <div className="grid grid-cols-1 gap-3">
             {decided.map((m) => (
               <MeetingCard
                 key={m.id}

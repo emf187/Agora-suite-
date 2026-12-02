@@ -245,13 +245,13 @@ function CourseCourse({ courseId }: { courseId: string }) {
               </div>
             </Card>
           ) : null}
-          <div className="grid gap-4 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
           <Card className="lg:col-span-2 p-5">
             <h2 className="text-[15px] font-semibold text-ink">About this course</h2>
             <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-ink-soft">
               {c.description}
             </p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Info kv="Lecturer" v={person(c.lecturerId)?.name ?? "—"} />
               <Info kv="Course rep" v={c.repId ? (person(c.repId)?.name ?? "—") : "—"} />
               <Info kv="Semester" v={c.semester} />
@@ -300,7 +300,7 @@ function CourseCourse({ courseId }: { courseId: string }) {
             />
           ) : null}
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {materials.map((m) => (
               <MaterialCard key={m.id} m={m} onPreview={() => setPreviewOf(m)} />
             ))}

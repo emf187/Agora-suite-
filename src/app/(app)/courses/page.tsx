@@ -49,7 +49,7 @@ function CoursesView() {
 
       {/* Student record strip */}
       {isStudentKind ? (
-        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
           <StatCard
             icon={GraduationCap}
             label="Course level"
@@ -76,7 +76,7 @@ function CoursesView() {
       ) : null}
 
       {/* Course cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {courses.map((c) => {
           const lect = person(c.lecturerId);
           const isRepHere = "repId" in c ? c.repId === viewer.id : false;

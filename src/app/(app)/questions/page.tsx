@@ -132,7 +132,7 @@ function QuestionsView() {
           />
         </Card>
       ) : (
-        <div className="grid gap-3">
+        <div className="grid grid-cols-1 gap-3">
           {shown.map((q) => (
             <QuestionCard key={q.id} q={q} />
           ))}
@@ -242,7 +242,7 @@ function QuestionCard({ q }: { q: Question }) {
       <p className="mt-2.5 text-[14px] font-medium leading-relaxed text-ink">{q.body}</p>
 
       {/* Existing answers */}
-      <div className="mt-3 grid gap-2">
+      <div className="mt-3 grid grid-cols-1 gap-2">
         {q.answers.map((a) => (
           <div
             key={a.id}
