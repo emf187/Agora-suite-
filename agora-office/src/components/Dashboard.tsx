@@ -105,7 +105,7 @@ export function Dashboard({
             <p className="eyebrow">Agora workspace</p>
             <h1 className="dash-title">{greeting()}, Dr. Ada.</h1>
             <p className="dash-sub">
-              Your documents, spreadsheets and presentations — connected to your courses in the Agora portal.
+              Your documents, spreadsheets and presentations, connected to your courses in the Agora portal.
             </p>
           </div>
           <div style={{ display: 'flex', gap: 8 }}>
