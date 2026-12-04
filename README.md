@@ -20,6 +20,18 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Office Suite
+
+Lecturers open the Office Suite from the dashboard or sidebar; it is served by this portal at `/office` and embedded full-screen from `public/office-app`. No second server is required in development or production.
+
+To refresh the embedded build after changing the standalone Office app:
+
+```bash
+npm run office:sync
+```
+
+The script builds `../agora suite/agora-office` by default. Set `AGORA_OFFICE_DIR` to point at another checkout, then commit the regenerated `public/office-app` so deployments stay self-contained. `NEXT_PUBLIC_OFFICE_URL` is optional and only changes the "New tab" link (useful for the Vite dev server on `:5173`).
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

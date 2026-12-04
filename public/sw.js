@@ -25,6 +25,7 @@ self.addEventListener("fetch", (event) => {
 
   // Navigations: network-first, fall back to cached shell.
   if (req.mode === "navigate") {
+    const fallback = url.pathname.startsWith("/office-app/") ? "/office-app/index.html" : "/";
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -32,7 +33,7 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
           return res;
         })
-        .catch(() => caches.match(req).then((r) => r || caches.match("/"))),
+        .catch(() => caches.match(req).then((r) => r || caches.match(fallback))),
     );
     return;
   }
