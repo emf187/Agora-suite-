@@ -6,6 +6,7 @@ import type { FileKind, OfficeFile } from '../types'
 
 interface Props {
   files: OfficeFile[]
+  viewerName: string
   engine: EngineHealth | null
   engineChecked: boolean
   onRefreshEngine: () => Promise<EngineHealth | null>
@@ -30,8 +31,14 @@ function greeting() {
   return 'Good evening'
 }
 
+function initials(name: string) {
+  const parts = name.replace(/^(Dr|Prof|Engr|Mr|Mrs|Ms)\.?\s+/i, '').trim().split(/\s+/)
+  const letters = `${parts[0]?.[0] ?? ''}${parts[parts.length - 1]?.[0] ?? ''}`
+  return letters.toUpperCase() || 'AG'
+}
+
 export function Dashboard({
-  files, onCreate, onCreateAttendance, onOpen,
+  files, viewerName, onCreate, onCreateAttendance, onOpen,
   onStar, onDelete, onDuplicate, onRename, onImportFile, toast,
 }: Props) {
   const [tab, setTab] = useState<'recent' | 'starred' | 'all'>('recent')
@@ -94,8 +101,8 @@ export function Dashboard({
             e.target.value = ''
           }}
         />
-        <button className="avatar" title="Agora profile" onClick={() => toast('Signed in as Demo Lecturer · Agora portal')}>
-          AL
+        <button className="avatar" title="Agora profile" onClick={() => toast(`Signed in as ${viewerName} · Agora portal`)}>
+          {initials(viewerName)}
         </button>
       </header>
 
@@ -103,7 +110,7 @@ export function Dashboard({
         <div className="dash-head">
           <div>
             <p className="eyebrow">Agora workspace</p>
-            <h1 className="dash-title">{greeting()}, Dr. Ada.</h1>
+            <h1 className="dash-title">{greeting()}, {viewerName}.</h1>
             <p className="dash-sub">
               Your documents, spreadsheets and presentations, connected to your courses in the Agora portal.
             </p>

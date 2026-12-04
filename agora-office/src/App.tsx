@@ -24,6 +24,10 @@ import type { EngineHealth } from './lib/engine'
 import type { DocData, FileKind, OfficeFile, SaveState, SheetData, SlidesData } from './types'
 
 export default function App() {
+  // The portal passes the signed-in lecturer's name on the embed URL so the
+  // workspace greets the right person instead of a hardcoded demo name.
+  const viewerName =
+    new URLSearchParams(window.location.search).get('name')?.trim() || 'Dr. Ada'
   const [files, setFiles] = useState<OfficeFile[]>([])
   const [openId, setOpenId] = useState<string | null>(null)
   const loadedRef = useRef(false)
@@ -311,6 +315,7 @@ export default function App() {
       ) : (
         <Dashboard
           files={files}
+          viewerName={viewerName}
           engine={engine}
           engineChecked={engineChecked}
           onRefreshEngine={refreshEngine}
