@@ -156,15 +156,19 @@ office-engine/
 └─ README.md
 
 docs/openoffice-assessment.md  source inspection, reuse and licensing
+docs/agora-office-ms-office-roadmap.md  source-grounded product and engineering roadmap
 ```
 
 ## Agora integration
 
 The UI is branded for the Agora portal (lecturer identity, CSC 301/CSC 305,
 attendance workspace). This standalone build stores files in the browser. To
-connect the backend, replace `loadFiles`/`saveFiles` in `src/lib/storage.ts`
-with calls to the office file endpoints and keep the `OfficeFile` shape.
-Attendance CSVs already follow the Agora export columns.
+connect the backend, use the `OfficeRepository` seam in `src/lib/repository.ts`
+and keep the `OfficeFile` shape. Attendance CSVs already follow the Agora export
+columns.
+
+See `../docs/agora-office-ms-office-roadmap.md` for the full source audit,
+global-first architecture, and phased plan.
 
 ## Honest position on “Office parity”
 
