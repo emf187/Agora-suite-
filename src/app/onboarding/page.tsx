@@ -58,9 +58,12 @@ export default function OnboardingPage() {
   const [matric, setMatric] = useState(existingStudent?.matric ?? "");
   const [level, setLevel] = useState(existingStudent?.level ?? "200 Level");
   const [title, setTitle] = useState(existingLecturer?.title ?? "Engr.");
-  const [studentType, setStudentType] = useState<
-    "undergraduate" | "postgraduate" | "phd" | undefined
-  >(undefined);
+  // The Student type select shows "Undergraduate" by default, so the state
+  // must actually hold that value. Leaving it undefined made the form look
+  // complete while validation still failed.
+  const [studentType, setStudentType] = useState<"undergraduate" | "postgraduate" | "phd">(
+    "undergraduate",
+  );
 
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
@@ -128,15 +131,13 @@ export default function OnboardingPage() {
   const stepIndex = step ?? 0;
 
   const nameLooksGood = name.trim().length >= 2;
-  const typeSelected = studentType !== undefined;
-  const hasTypeFields = Boolean(faculty || department || currentSemester !== undefined || cgpa);
-  const fieldsOK =
-    role === "lecturer" ? nameLooksGood : typeSelected && hasTypeFields;
+  const facultyOK = faculty.trim().length > 0;
+  const departmentOK = department.trim().length > 0;
 
   const pickRole = (r: "student" | "lecturer") => {
     setRole(r);
     setError("");
-    setStudentType(undefined);
+    setStudentType("undergraduate");
     setFaculty("");
     setDepartment("");
     setPicked([]);
@@ -150,17 +151,19 @@ export default function OnboardingPage() {
   };
 
   const next = () => {
-    if (stepIndex === 1 && !fieldsOK) {
-      setError(
-        role === "lecturer"
-          ? "Enter your name (at least 2 characters)."
-          : "Select your student type and enter faculty/department.",
-      );
-      return;
-    }
-    if (!typeSelected && role === "student") {
-      setError("Select your student type (Undergraduate/Postgraduate/PhD).");
-      return;
+    if (stepIndex === 1) {
+      if (!nameLooksGood) {
+        setError("Enter your name (at least 2 characters).");
+        return;
+      }
+      if (role === "student" && !facultyOK) {
+        setError("Enter your faculty.");
+        return;
+      }
+      if (role === "student" && !departmentOK) {
+        setError("Enter your department.");
+        return;
+      }
     }
     setError("");
     setStep((s) => Math.min((s ?? 0) + 1, 3));
@@ -367,7 +370,7 @@ export default function OnboardingPage() {
                       <Label htmlFor="ob-type">Student type</Label>
                       <Select
                         id="ob-type"
-                        value={studentType || "undergraduate"}
+                        value={studentType}
                         onChange={(e) =>
                           setStudentType(
                             e.target.value as "undergraduate" | "postgraduate" | "phd",
