@@ -1,5 +1,5 @@
 /* Agora service worker — minimal offline shell */
-const CACHE = "agora-v1";
+const CACHE = "agora-v2";
 const CORE = ["/", "/dashboard", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {
@@ -34,6 +34,23 @@ self.addEventListener("fetch", (event) => {
           return res;
         })
         .catch(() => caches.match(req).then((r) => r || caches.match(fallback))),
+    );
+    return;
+  }
+
+  // The Office shell is mutable between builds. Never let a cache-first
+  // static-asset rule pin an old /office-app/index.html.
+  if (url.pathname === "/office-app/" || url.pathname === "/office-app/index.html") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
+          return res;
+        })
+        .catch(() =>
+          caches.match(req).then((r) => r || caches.match("/office-app/index.html")),
+        ),
     );
     return;
   }

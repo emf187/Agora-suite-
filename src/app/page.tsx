@@ -246,10 +246,20 @@ export default function LandingPage() {
         </section>
 
         <div className="mt-10">
-          <Button size="lg" onClick={continueAsMe}>
-            {myProfile ? "Continue to my space" : "Set up my own space"}{" "}
-            <ArrowRight className="size-4" />
-          </Button>
+          {myProfile ? (
+            <Button size="lg" onClick={continueAsMe}>
+              Continue to my space <ArrowRight className="size-4" />
+            </Button>
+          ) : (
+            // A real link, not a JS-only button: setup still works if the
+            // client bundle is stale or hydration fails on a deployed build.
+            <Link
+              href="/onboarding"
+              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
+            >
+              Set up my own space <ArrowRight className="size-4" />
+            </Link>
+          )}
         </div>
       </div>
     </main>

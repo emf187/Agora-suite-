@@ -9,9 +9,12 @@ export function PwaRegister() {
     if (!("serviceWorker" in navigator)) return;
     if (process.env.NODE_ENV !== "production") return;
     const t = setTimeout(() => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
-        /* service worker is optional */
-      });
+      navigator.serviceWorker
+        .register("/sw.js", { updateViaCache: "none" })
+        .then((registration) => registration.update())
+        .catch(() => {
+          /* service worker is optional */
+        });
     }, 1200);
     return () => clearTimeout(t);
   }, []);
