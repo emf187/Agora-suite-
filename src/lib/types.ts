@@ -161,6 +161,11 @@ export interface AttendanceSession {
   expiryMinutes?: number;
   /** ISO timestamp captured when the lecturer opened check-in (new sessions only). */
   openedAt?: string;
+  /**
+   * Names captured from live ClassPulse check-ins. Remote students are not in
+   * this browser's seed directory, so the register needs this to show them.
+   */
+  presentMeta?: Record<string, { name: string; matric?: string }>;
 }
 
 export interface QuestionVote {

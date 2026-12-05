@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { ClipboardCheck, Download, Lock, Radio } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ClipboardCheck, Download, Radio } from "lucide-react";
 import { toast } from "sonner";
 import { Ready } from "@/components/ready";
 import { useAgora } from "@/lib/store";
@@ -10,6 +11,7 @@ import {
   averageAttendance,
   buildRegister,
   classRoster,
+  liveStudentMeta,
 } from "@/lib/attendance";
 import { downloadAttendanceExcel, type AttendanceExportRow } from "@/lib/excel";
 import {
@@ -20,7 +22,7 @@ import {
   PageHeading,
   Progress,
 } from "@/components/ui/core";
-import { cn, todayISO } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 export default function Page() {
   return (
@@ -37,11 +39,10 @@ function AttendanceView() {
     state,
     person,
     course,
-    openAttendance,
-    closeAttendance,
     lecturesCoursesOf,
     enrolledCoursesOf,
   } = useAgora();
+  const router = useRouter();
 
   const isLecturer = role === "lecturer";
   const myCourses = isLecturer ? lecturesCoursesOf(viewer.id) : enrolledCoursesOf(viewer.id);
@@ -58,70 +59,67 @@ function AttendanceView() {
     courseId,
     ATTENDANCE_THRESHOLD,
   );
+  // Live check-ins use a per-device id (`profileId_device`), so a student
+  // viewing their own register should also match that row.
   const register = isLecturer
     ? fullRegister
-    : fullRegister.filter((r) => r.studentId === viewer.id);
+    : fullRegister.filter(
+        (r) =>
+          r.studentId === viewer.id ||
+          r.studentId.startsWith(`${viewer.id}_`),
+      );
   const classes = fullRegister[0]?.classes ?? 0;
   const avg = averageAttendance(fullRegister);
   const atRisk = fullRegister.filter((r) => r.atRisk);
 
-  const rosterCount = classRoster().length;
+  const rosterCount = fullRegister.length;
 
-  const start = () => {
-    if (!courseId) return;
-    openAttendance(courseId, todayISO());
-    toast.success("You're marked in class — students alerted", {
-      description: "Presence counts after 20 minutes in-room (ClassPulse).",
-    });
-  };
+  const nameOf = (studentId: string) =>
+    person(studentId)?.name ??
+    liveStudentMeta(state.attendanceSessions, courseId, studentId)?.name ??
+    studentId;
 
-  const close = () => {
-    if (!openSession) return;
-    const code = course(courseId)?.code ?? "Course";
-    const rows: AttendanceExportRow[] = fullRegister.map((r) => {
-      const p = person(r.studentId);
-      const present = openSession.presentIds.includes(r.studentId);
-      return {
-        date: openSession.date,
-        matric: p?.matric ?? r.studentId,
-        name: p?.name ?? r.studentId,
-        status: present ? "Present" : "Absent",
-        pct: r.pct,
-      };
-    });
-    downloadAttendanceExcel(code, openSession.date, rows);
-    closeAttendance(openSession.id);
-    toast.success("Class ended — attendance exported to Excel", {
-      description: `${rows.length} students · date + matric included.`,
-    });
-  };
+  const matricOf = (studentId: string) =>
+    person(studentId)?.matric ??
+    liveStudentMeta(state.attendanceSessions, courseId, studentId)?.matric ??
+    studentId;
 
   const exportExcelNow = () => {
     const code = course(courseId)?.code ?? "Course";
-    const rows: AttendanceExportRow[] = fullRegister.map((r) => {
-      const p = person(r.studentId);
-      const present = openSession ? openSession.presentIds.includes(r.studentId) : !r.atRisk;
+    const rows: AttendanceExportRow[] = register.map((r) => {
+      const present = openSession
+        ? openSession.presentIds.includes(r.studentId)
+        : !r.atRisk;
       return {
         date: openSession?.date ?? new Date().toISOString(),
-        matric: p?.matric ?? r.studentId,
-        name: p?.name ?? r.studentId,
-        status: openSession ? (present ? "Present" : "Absent") : r.atRisk ? "AT RISK" : "OK",
+        matric: matricOf(r.studentId),
+        name: nameOf(r.studentId),
+        status: openSession
+          ? present
+            ? "Present"
+            : "Absent"
+          : r.atRisk
+            ? "AT RISK"
+            : "OK",
         pct: r.pct,
       };
     });
-    downloadAttendanceExcel(code, openSession?.date ?? new Date().toISOString(), rows);
+    downloadAttendanceExcel(
+      code,
+      openSession?.date ?? new Date().toISOString(),
+      rows,
+    );
     toast.success("Excel workbook downloaded");
   };
 
   const exportCsv = () => {
     const rows = ["#,Matric,Student,Classes,Present,Attendance %,Status"];
     register.forEach((r, i) => {
-      const p = person(r.studentId);
       rows.push(
         [
           i + 1,
-          (p?.matric ?? r.studentId).replace(/,/g, ""),
-          (p?.name ?? r.studentId).replace(/,/g, ""),
+          matricOf(r.studentId).replace(/,/g, ""),
+          nameOf(r.studentId).replace(/,/g, ""),
           r.classes,
           r.present,
           r.pct.toFixed(1) + "%",
@@ -159,7 +157,7 @@ function AttendanceView() {
     <div>
       <PageHeading
         title="Attendance"
-        description="Semester register with a 75% threshold. Presence is verified by the ClassPulse geolocator: a student must be in class for at least 20 minutes."
+        description="Semester register with a 75% threshold. Live check-ins come from ClassPulse: rotating code, GPS and motion evidence, device checks, and a tamper-evident log."
       />
 
       {/* Controls */}
@@ -183,17 +181,17 @@ function AttendanceView() {
             </select>
           </div>
 
-          {isLecturer ? (
-            openSession ? (
-              <Button variant="secondary" onClick={close}>
-                <Lock className="size-4" /> End class
-              </Button>
-            ) : (
-              <Button onClick={start}>
-                <Radio className="size-4" /> I&apos;m in class — alert students
-              </Button>
-            )
-          ) : null}
+          <Button
+            variant={openSession ? "secondary" : "primary"}
+            onClick={() => router.push("/locator")}
+          >
+            <Radio className="size-4" />
+            {isLecturer
+              ? openSession
+                ? "Open live console"
+                : "Start live class"
+              : "Check in live"}
+          </Button>
 
           <Button variant="secondary" onClick={exportExcelNow}>
             <Download className="size-4" /> Download Excel
@@ -204,8 +202,8 @@ function AttendanceView() {
         </div>
         <p className="mt-3 text-[11.5px] leading-relaxed text-ink-faint">
           {isLecturer
-            ? "You control attendance: marking yourself in class alerts students. ClassPulse marks a student present only after 20 continuous minutes within range."
-            : "You appear as present only after 20 continuous minutes in class. Open the Locator to verify your presence."}
+            ? "Start and end the live class in ClassPulse. Verified check-ins are written to this register; the ledger keeps a tamper-evident receipt."
+            : "Check in from ClassPulse. Your lecturer's device records the verified result; this page shows the register saved on this device."}
         </p>
       </Card>
 
@@ -218,12 +216,22 @@ function AttendanceView() {
       </div>
 
       {openSession ? (
-        <div className="mb-5 flex items-center gap-2 rounded-3xl border border-success/25 bg-success-soft/40 px-4 py-3 text-[13px] text-success">
-          <span className="relative flex size-2">
-            <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
-            <span className="relative inline-flex size-2 rounded-full bg-success" />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-3xl border border-success/25 bg-success-soft/40 px-4 py-3 text-[13px] text-success">
+          <span className="flex items-center gap-2">
+            <span className="relative flex size-2">
+              <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60" />
+              <span className="relative inline-flex size-2 rounded-full bg-success" />
+            </span>
+            Check-in is live — {openSession.presentIds.length} verified present
+            so far.
           </span>
-          Check-in is live — {openSession.presentIds.length} verified present so far.
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => router.push("/locator")}
+          >
+            Open live console
+          </Button>
         </div>
       ) : null}
 
@@ -250,21 +258,22 @@ function AttendanceView() {
             </thead>
             <tbody>
               {register.map((r, i) => {
-                const p = person(r.studentId);
                 return (
                   <tr
                     key={r.studentId}
                     className={cn(
                       "border-b border-line/60",
                       r.atRisk && "bg-danger-soft/40",
-                      r.studentId === viewer.id && "font-medium",
+                      (r.studentId === viewer.id ||
+                        r.studentId.startsWith(`${viewer.id}_`)) &&
+                        "font-medium",
                     )}
                   >
                     <td className="py-2 pr-3 tabular-nums text-ink-faint">{i + 1}</td>
                     <td className="py-2 pr-3 tabular-nums text-ink-soft">
-                      {p?.matric ?? r.studentId}
+                      {matricOf(r.studentId)}
                     </td>
-                    <td className="py-2 pr-3 text-ink">{p?.name ?? r.studentId}</td>
+                    <td className="py-2 pr-3 text-ink">{nameOf(r.studentId)}</td>
                     <td className="py-2 pr-3 tabular-nums text-ink-soft">{r.classes}</td>
                     <td className="py-2 pr-3 tabular-nums text-ink-soft">{r.present}</td>
                     <td className="py-2 pr-3 tabular-nums text-ink-soft">

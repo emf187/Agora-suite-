@@ -10,6 +10,22 @@ export function classRoster(): string[] {
   return [...set];
 }
 
+/**
+ * Live check-ins use `profileId_deviceSuffix` so two devices sharing a demo
+ * profile do not collapse into one live-roster row. For the semester register,
+ * map that back to the canonical profile when the profile is already on the
+ * roster; otherwise keep the live id so a remote visitor still gets a row.
+ */
+export function canonicalRegisterId(liveId: string, roster: string[]): string {
+  if (roster.includes(liveId)) return liveId;
+  const cut = liveId.lastIndexOf("_");
+  if (cut > 0) {
+    const base = liveId.slice(0, cut);
+    if (roster.includes(base)) return base;
+  }
+  return liveId;
+}
+
 export interface RegisterRow {
   studentId: string;
   classes: number;
@@ -28,9 +44,15 @@ export function buildRegister(
   courseId: string,
   threshold = ATTENDANCE_THRESHOLD,
 ): RegisterRow[] {
-  const closed = sessions.filter((s) => s.courseId === courseId && s.status !== "open");
+  const courseSessions = sessions.filter((s) => s.courseId === courseId);
+  const closed = courseSessions.filter((s) => s.status !== "open");
   const classes = closed.length;
-  return roster.map((studentId) => {
+  // Seed roster first, then any student who checked in from another device.
+  const ids = new Set(roster);
+  for (const s of courseSessions) {
+    for (const id of s.presentIds) ids.add(id);
+  }
+  return [...ids].map((studentId) => {
     const present = closed.reduce(
       (n, s) => n + (s.presentIds.includes(studentId) ? 1 : 0),
       0,
@@ -44,6 +66,24 @@ export function buildRegister(
       atRisk: classes > 0 && pct < threshold,
     };
   });
+}
+
+/**
+ * Name/matric captured from a live check-in when the student is not in this
+ * browser's seed directory. Most recent session wins.
+ */
+export function liveStudentMeta(
+  sessions: AttendanceSession[],
+  courseId: string,
+  studentId: string,
+): { name: string; matric?: string } | undefined {
+  for (let i = sessions.length - 1; i >= 0; i--) {
+    const s = sessions[i];
+    if (s.courseId !== courseId) continue;
+    const meta = s.presentMeta?.[studentId];
+    if (meta) return meta;
+  }
+  return undefined;
 }
 
 export function averageAttendance(rows: RegisterRow[]): number {

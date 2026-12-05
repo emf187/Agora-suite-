@@ -262,7 +262,11 @@ interface AgoraStore {
   recordFeatureInterest(feature: string): void;
   joinCourse(code: string): "ok" | "unknown" | "already";
 
-  checkAttendance(sessionId: string, studentId: string): boolean;
+  checkAttendance(
+    sessionId: string,
+    studentId: string,
+    meta?: { name: string; matric?: string },
+  ): boolean;
   openAttendance(courseId: string, date: string): string;
   closeAttendance(id: string): void;
 
@@ -1068,7 +1072,7 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
         return "ok";
       },
 
-      checkAttendance: (sessionId, studentId) => {
+      checkAttendance: (sessionId, studentId, meta) => {
         const session = state.attendanceSessions.find((s) => s.id === sessionId);
         if (!session || session.status !== "open" || session.presentIds.includes(studentId)) {
           return false;
@@ -1076,7 +1080,17 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
         setState((s) => ({
           ...s,
           attendanceSessions: s.attendanceSessions.map((x) =>
-            x.id === sessionId ? { ...x, presentIds: [...x.presentIds, studentId] } : x,
+            x.id === sessionId
+              ? {
+                  ...x,
+                  presentIds: x.presentIds.includes(studentId)
+                    ? x.presentIds
+                    : [...x.presentIds, studentId],
+                  presentMeta: meta
+                    ? { ...x.presentMeta, [studentId]: meta }
+                    : x.presentMeta,
+                }
+              : x,
           ),
         }));
         const c = seed.courses.find((x) => x.id === session.courseId);
@@ -1084,7 +1098,7 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           userId: "*lecturers*",
           courseId: session.courseId,
           type: "checkin",
-          title: `${person(studentId)?.name ?? "A student"} checked in — ${c?.code ?? session.courseId}`,
+          title: `${meta?.name ?? person(studentId)?.name ?? "A student"} checked in - ${c?.code ?? session.courseId}`,
           body: `Live session: ${session.presentIds.length + 1} present so far.`,
           href: "/attendance",
         });
@@ -1114,8 +1128,8 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           courseId,
           type: "attendance",
           title: `Check-in open for ${c?.code ?? courseId}`,
-          body: "Confirm your presence from the course page — the window stays open for a few minutes.",
-          href: `/courses/${courseId}`,
+          body: "Join the live ClassPulse session with the room code and the current 6-digit code.",
+          href: "/locator",
         });
         return id;
       },
