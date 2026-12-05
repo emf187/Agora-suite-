@@ -55,17 +55,19 @@ export function SessionCodeCard({
   secondsLeft,
   origin,
   linkMode,
+  onRetry,
 }: {
   session: LiveSessionInfo;
   code: string;
   secondsLeft: number;
   origin: string;
   linkMode: LinkMode;
+  onRetry?: () => void;
 }) {
-  const joinUrl =
-    origin && code
-      ? `${origin}/locator?room=${session.id}&code=${code}`
-      : "";
+  // The room code is stable; the rotating code is entered on the check-in
+  // panel. Keeping the rotating code out of the QR/link means a scan still
+  // connects after the code has rotated.
+  const joinUrl = origin ? `${origin}/locator?room=${session.id}` : "";
   const roomCode = formatRoomCode(session.id);
   const checkCode = formatCheckCode(code) || "······";
 
@@ -79,7 +81,7 @@ export function SessionCodeCard({
           </h2>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
             The room code is the address. The 6-digit code rotates every 30
-            seconds.
+            seconds and is entered on the check-in panel.
           </p>
         </div>
         <LinkBadge mode={linkMode} />
@@ -150,7 +152,7 @@ export function SessionCodeCard({
             )}
           </div>
           <p className="text-[10.5px] text-ink-faint">
-            Scan to join · code included
+            Scan to join · enter the current code next
           </p>
         </div>
       </div>
@@ -171,13 +173,28 @@ export function SessionCodeCard({
       </div>
 
       {linkMode === "local" ? (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl border border-warn-ink/20 bg-warn-soft/50 px-3 py-2 text-[12px] text-warn-ink">
+        <div className="mt-3 flex flex-wrap items-start gap-2 rounded-2xl border border-warn-ink/20 bg-warn-soft/50 px-3 py-2 text-[12px] text-warn-ink">
           <RefreshCw className="mt-0.5 size-3.5 shrink-0" />
-          <p>
+          <p className="min-w-0 flex-1">
             The public peer link did not open, so this session currently works
             between tabs in this browser only. Cross-device joining needs
             WebRTC; retry or use the native app later.
           </p>
+          {onRetry ? (
+            <Button size="sm" variant="secondary" onClick={onRetry}>
+              <RefreshCw className="size-3.5" /> Retry connection
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {linkMode === "error" && onRetry ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-2xl border border-danger/20 bg-danger-soft/40 px-3 py-2 text-[12px] text-danger">
+          <p className="min-w-0 flex-1">
+            The peer link is offline. Retry without restarting the class.
+          </p>
+          <Button size="sm" variant="secondary" onClick={onRetry}>
+            <RefreshCw className="size-3.5" /> Retry connection
+          </Button>
         </div>
       ) : null}
     </Card>

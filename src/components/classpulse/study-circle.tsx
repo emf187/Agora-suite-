@@ -161,6 +161,7 @@ export function StudyCircleHost({ viewer }: { viewer: Person }) {
           secondsLeft={host.secondsLeft}
           origin={origin}
           linkMode={host.linkMode}
+          onRetry={host.reconnect}
         />
 
         <SessionStats students={host.students} session={session} now={now} />

@@ -3,6 +3,7 @@
 import React from "react";
 import type { DataConnection, Peer as PeerInstance } from "peerjs";
 import {
+  CODE_DIGITS,
   CODE_STEP_MS,
   appendLedger,
   codeForStep,
@@ -75,6 +76,9 @@ class HostTransport {
   private channel: BroadcastChannel | null = null;
   private peer: PeerInstance | null = null;
   private connections = new Set<DataConnection>();
+  private closed = false;
+  private retryTimer: number | null = null;
+  private attempts = 0;
 
   constructor(
     private room: string,
@@ -94,12 +98,19 @@ class HostTransport {
   }
 
   private async openPeer() {
+    if (this.closed) return;
     try {
       const { default: Peer } = await import("peerjs");
       const peer = new Peer(peerIdForRoom(this.room), { debug: 0 });
       this.peer = peer;
-      peer.on("open", () => this.onMode("live"));
-      peer.on("connection", (conn) => this.attach(conn));
+      peer.on("open", () => {
+        if (this.closed) return;
+        this.attempts = 0;
+        this.onMode("live");
+      });
+      peer.on("connection", (conn) => {
+        if (!this.closed) this.attach(conn);
+      });
       peer.on("disconnected", () => {
         try {
           if (!peer.destroyed) peer.reconnect();
@@ -107,14 +118,41 @@ class HostTransport {
           /* reconnect is best-effort */
         }
       });
+      peer.on("close", () => {
+        if (this.closed) return;
+        this.onMode("local");
+        this.scheduleRetry();
+      });
       peer.on("error", () => {
         // The same-browser BroadcastChannel still works when the public
-        // signaling service is unavailable.
-        if (!this.peer?.open) this.onMode("local");
+        // signaling service is unavailable. Retry instead of stranding the
+        // class on a slow or briefly unavailable signaling server.
+        if (!this.closed && !peer.open) {
+          this.onMode("local");
+          this.scheduleRetry();
+        }
       });
     } catch {
+      if (this.closed) return;
       this.onMode("local");
+      this.scheduleRetry();
     }
+  }
+
+  private scheduleRetry() {
+    if (this.closed || this.retryTimer || this.attempts >= 12) return;
+    this.attempts += 1;
+    this.retryTimer = window.setTimeout(() => {
+      this.retryTimer = null;
+      if (this.closed) return;
+      try {
+        this.peer?.destroy();
+      } catch {
+        /* already destroyed */
+      }
+      this.peer = null;
+      void this.openPeer();
+    }, Math.min(6000, 1200 + this.attempts * 700));
   }
 
   private attach(conn: DataConnection) {
@@ -143,6 +181,11 @@ class HostTransport {
   }
 
   close() {
+    this.closed = true;
+    if (this.retryTimer) {
+      window.clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
     try {
       this.channel?.close();
     } catch {
@@ -171,6 +214,9 @@ class GuestTransport {
   private peer: PeerInstance | null = null;
   private conn: DataConnection | null = null;
   private queue: LiveMessage[] = [];
+  private closed = false;
+  private retryTimer: number | null = null;
+  private attempts = 0;
 
   constructor(
     private room: string,
@@ -190,22 +236,14 @@ class GuestTransport {
   }
 
   private async openPeer() {
+    if (this.closed) return;
     try {
       const { default: Peer } = await import("peerjs");
       const peer = new Peer({ debug: 0 });
       this.peer = peer;
       peer.on("open", () => {
-        const conn = peer.connect(peerIdForRoom(this.room), { reliable: true });
-        this.conn = conn;
-        conn.on("open", () => {
-          this.onMode("live");
-          this.flush();
-        });
-        conn.on("data", (data) => {
-          if (isLiveMessage(data)) this.onMessage(data);
-        });
-        conn.on("close", () => this.onMode("local"));
-        conn.on("error", () => this.onMode("local"));
+        if (this.closed) return;
+        this.connect(peer);
       });
       peer.on("disconnected", () => {
         try {
@@ -214,12 +252,64 @@ class GuestTransport {
           /* reconnect is best-effort */
         }
       });
+      peer.on("close", () => {
+        if (this.closed) return;
+        this.onMode("local");
+        this.scheduleRetry();
+      });
       peer.on("error", () => {
-        if (!this.conn?.open) this.onMode("local");
+        if (this.closed || this.conn?.open) return;
+        this.onMode("local");
+        this.scheduleRetry();
       });
     } catch {
+      if (this.closed) return;
       this.onMode("local");
+      this.scheduleRetry();
     }
+  }
+
+  private connect(peer: PeerInstance) {
+    if (this.closed || this.conn?.open) return;
+    const conn = peer.connect(peerIdForRoom(this.room), { reliable: true });
+    this.conn = conn;
+    conn.on("open", () => {
+      if (this.closed) return;
+      this.attempts = 0;
+      this.onMode("live");
+      this.flush();
+    });
+    conn.on("data", (data) => {
+      if (isLiveMessage(data)) this.onMessage(data);
+    });
+    conn.on("close", () => {
+      this.conn = null;
+      if (this.closed) return;
+      this.onMode("local");
+      this.scheduleRetry();
+    });
+    conn.on("error", () => {
+      if (this.closed) return;
+      this.onMode("local");
+      this.scheduleRetry();
+    });
+  }
+
+  private scheduleRetry() {
+    if (this.closed || this.retryTimer || this.attempts >= 12) return;
+    this.attempts += 1;
+    this.retryTimer = window.setTimeout(() => {
+      this.retryTimer = null;
+      if (this.closed) return;
+      try {
+        this.peer?.destroy();
+      } catch {
+        /* already destroyed */
+      }
+      this.peer = null;
+      this.conn = null;
+      void this.openPeer();
+    }, Math.min(6000, 1200 + this.attempts * 700));
   }
 
   private flush() {
@@ -253,6 +343,11 @@ class GuestTransport {
   }
 
   close() {
+    this.closed = true;
+    if (this.retryTimer) {
+      window.clearTimeout(this.retryTimer);
+      this.retryTimer = null;
+    }
     try {
       this.channel?.close();
     } catch {
@@ -384,18 +479,13 @@ export function useClassPulseHost() {
           });
           return;
         }
-        const codeOk = await verifyCode(secretRef.current, s.id, msg.code);
-        if (!codeOk) {
-          reply({
-            type: "error",
-            id: messageId(),
-            at: now,
-            target: msg.deviceId,
-            message: "That check-in code has expired. Read the current code from the lecturer.",
-            reason: "code",
-          });
-          return;
-        }
+        const codeOk =
+          msg.code.length === CODE_DIGITS
+            ? await verifyCode(secretRef.current, s.id, msg.code)
+            : false;
+        // The room code is the session address; the rotating code is required
+        // at check-in. Do not reject a join because a QR code or link was
+        // scanned after the code rotated — that stranded students at the door.
 
         const existing = studentsRef.current.find((st) => st.id === msg.identity.id);
         const deviceReused = studentsRef.current.find(
@@ -428,7 +518,7 @@ export function useClassPulseHost() {
               matric: msg.identity.matric,
               deviceId: msg.deviceId,
               lastSeenAt: now,
-              codeOk: true,
+              codeOk: codeOk || Boolean(existing.codeOk),
               flags,
             }
           : {
@@ -439,7 +529,7 @@ export function useClassPulseHost() {
               joinedAt: now,
               lastSeenAt: now,
               status: "joined",
-              codeOk: true,
+              codeOk,
               geo: null,
               motion: null,
               flags,
@@ -459,6 +549,7 @@ export function useClassPulseHost() {
               name: student.name,
               device: shortId(student.deviceId),
               flags,
+              codeOk,
             },
           });
         }
@@ -803,6 +894,22 @@ export function useClassPulseHost() {
     setError(null);
   }, [clearTimers]);
 
+  /** Rebuild the peer link without restarting the class or losing the roster. */
+  const reconnect = React.useCallback(() => {
+    const s = sessionRef.current;
+    if (!s || s.status === "closed") return;
+    transportRef.current?.close();
+    transportRef.current = null;
+    setLinkMode("connecting");
+    transportRef.current = new HostTransport(
+      s.id,
+      (msg) => {
+        void handleMessage(msg);
+      },
+      setLinkMode,
+    );
+  }, [handleMessage]);
+
   React.useEffect(() => {
     if (status !== "live") return;
     const handler = (event: BeforeUnloadEvent) => {
@@ -835,6 +942,7 @@ export function useClassPulseHost() {
     end,
     extendCheckin,
     manualVerify,
+    reconnect,
     reset,
     setError,
   };
@@ -982,10 +1090,8 @@ export function useClassPulseGuest() {
         setError("Enter the 6-character room code from the lecturer.");
         return false;
       }
-      if (code.length !== 6) {
-        setError("Enter the current 6-digit check-in code.");
-        return false;
-      }
+      // The room code connects you. The rotating code is optional here and is
+      // checked again at check-in, so a scanned link never expires.
 
       transportRef.current?.close();
       transportRef.current = null;
@@ -1027,7 +1133,7 @@ export function useClassPulseGuest() {
         setStatus("error");
         transportRef.current?.close();
         transportRef.current = null;
-      }, 15_000);
+      }, 25_000);
       return true;
     },
     [clearJoinTimeout, clearPendingTimeout, handleMessage],

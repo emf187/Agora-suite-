@@ -47,7 +47,7 @@ import {
 import { ClosedSummary, RosterTable } from "./live-session";
 import { StudyCircleHost } from "./study-circle";
 
-/** A scanned QR opens /locator?room=ABC123&code=123456. */
+/** A scanned QR opens /locator?room=ABC123; older links may include &code. */
 function readJoinParams(): { room: string; code: string } {
   if (typeof window === "undefined") return { room: "", code: "" };
   const params = new URLSearchParams(window.location.search);
@@ -73,9 +73,25 @@ export function StudentConsole() {
   const [shareRange, setShareRange] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
 
+  // Scanning a QR opens /locator?room=... and should connect immediately.
+  // The ref keeps React Strict Mode from opening two transports.
+  const joinGuest = guest.join;
+  const autoJoinRef = React.useRef(false);
+  React.useEffect(() => {
+    if (autoJoinRef.current || !initialJoin.room) return;
+    autoJoinRef.current = true;
+    joinGuest(
+      initialJoin.room,
+      initialJoin.code,
+      liveIdentityFor(viewer, "student"),
+    );
+  }, [initialJoin, joinGuest, viewer]);
+
   const join = () => {
-    const ok = guest.join(room, code, liveIdentityFor(viewer, "student"));
-    if (ok) setCheckCode(formatCheckCode(code));
+    const ok = joinGuest(room, code, liveIdentityFor(viewer, "student"));
+    if (ok && normalizeCheckCode(code).length === 6) {
+      setCheckCode(formatCheckCode(code));
+    }
   };
 
   const checkIn = async () => {
@@ -170,14 +186,20 @@ export function StudentConsole() {
                 Connecting to {formatRoomCode(room)}…
               </h2>
               <p className="mt-1 text-[12.5px] text-ink-soft">
-                Keep the host&apos;s page open. If the public peer link is
-                blocked, try two tabs in this browser.
+                Retrying the peer link automatically. Keep the host&apos;s page
+                open. If the public peer link stays blocked, try two tabs in
+                this browser.
               </p>
             </div>
           </div>
-          <Button variant="secondary" className="mt-3" onClick={guest.leave}>
-            Cancel
-          </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={join}>
+              <RefreshCw className="size-4" /> Try again
+            </Button>
+            <Button variant="ghost" onClick={guest.leave}>
+              Cancel
+            </Button>
+          </div>
         </Card>
         <StudyCircleHost viewer={viewer} />
       </div>
@@ -194,9 +216,9 @@ export function StudentConsole() {
               Join a live session
             </h2>
             <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-soft">
-              Enter the room code and the current 6-digit code from your
-              lecturer or study-circle host. Your location and motion are only
-              collected when you check in.
+              Enter the room code to join. The current 6-digit code is only
+              needed when you check in. Your location and motion are collected
+              only when you check in.
             </p>
           </div>
           <Badge variant="accent">
@@ -222,7 +244,9 @@ export function StudentConsole() {
             />
           </div>
           <div>
-            <Label htmlFor="cp-join-code">Current 6-digit code</Label>
+            <Label htmlFor="cp-join-code">
+              Current 6-digit code (optional at join)
+            </Label>
             <Input
               id="cp-join-code"
               value={code}
@@ -238,15 +262,13 @@ export function StudentConsole() {
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button
             onClick={join}
-            disabled={
-              normalizeRoomCode(room).length !== 6 ||
-              normalizeCheckCode(code).length !== 6
-            }
+            disabled={normalizeRoomCode(room).length !== 6}
           >
             <Navigation className="size-4" /> Join session
           </Button>
           <p className="text-[11.5px] text-ink-faint">
-            The code rotates every 30 seconds. Ask the host for the current one.
+            The room code connects you. The host&apos;s screen shows the current
+            6-digit code for check-in.
           </p>
         </div>
 
@@ -300,8 +322,12 @@ function JoinedSession({
   const windowLeft = Math.max(0, session.checkinClosesAt - now);
   const nextCode = secondsLeftInStep(now);
   const receipt = guest.result?.receipt ?? guest.me?.receipt;
+  const codeReady = normalizeCheckCode(checkCode).length === 6;
   const canCheckIn =
-    session.status === "open" && windowLeft > 0 && guest.status === "joined";
+    session.status === "open" &&
+    windowLeft > 0 &&
+    guest.status === "joined" &&
+    codeReady;
   const classmates = guest.roster.filter((s) => s.status !== "left");
 
   return (
@@ -413,6 +439,17 @@ function JoinedSession({
             >
               Codes rotate every 30 s · next in {nextCode}s
             </p>
+            {guest.me && !guest.me.codeOk ? (
+              <p className="mt-1 text-[11px] font-medium text-warn-ink">
+                You are in the session. Enter the current code from the host to
+                check in.
+              </p>
+            ) : null}
+            {!codeReady ? (
+              <p className="mt-1 text-[10.5px] text-ink-faint">
+                Enter the current 6-digit code to enable check-in.
+              </p>
+            ) : null}
           </div>
 
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -585,9 +622,23 @@ function JoinedSession({
               emptyDescription="Students appear here as they join the session."
             />
           ) : (
-            <p className="mt-3 rounded-2xl border border-dashed border-line-strong bg-sunken/30 px-3 py-4 text-[12px] text-ink-faint">
-              The host turned off roster sharing for this session.
-            </p>
+            <>
+              <p className="mt-3 rounded-2xl border border-dashed border-line-strong bg-sunken/30 px-3 py-2 text-[12px] text-ink-faint">
+                The host turned off roster sharing. You still appear here, so
+                you can confirm your own presence.
+              </p>
+              {guest.me ? (
+                <RosterTable
+                  students={[guest.me]}
+                  now={now}
+                  anonymous
+                  detailed={false}
+                  selfId={guest.me.id}
+                  emptyText="You are in this session"
+                  emptyDescription="Your own check-in is always visible."
+                />
+              ) : null}
+            </>
           )}
         </Card>
       </div>
