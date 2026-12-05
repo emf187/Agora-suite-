@@ -37,6 +37,36 @@ export default function LandingPage() {
   const router = useRouter();
   const { setPersona, person, state, skipOnboarding } = useAgora();
 
+  // A saved identity can be either the student profile or the lecturer
+  // profile. Prefer whichever one was active last, then fall back to whichever
+  // exists. The landing page must recognise both or a new lecturer is sent
+  // back through setup after creating their space.
+  const myPersona =
+    state.persona === "myself_lecturer" && state.customLecturer
+      ? "myself_lecturer"
+      : state.customProfile
+        ? "myself"
+        : state.customLecturer
+          ? "myself_lecturer"
+          : null;
+  const myProfile =
+    myPersona === "myself_lecturer" ? state.customLecturer : state.customProfile;
+
+  const continueAsMe = () => {
+    if (!myPersona) {
+      router.push("/onboarding");
+      return;
+    }
+    setPersona(myPersona);
+    toast(`Welcome back, ${myProfile?.name.split(" ")[0] ?? "there"}`, {
+      description:
+        myPersona === "myself_lecturer"
+          ? "Your saved lecturer space on this device"
+          : "Your saved student space on this device",
+    });
+    router.push("/dashboard");
+  };
+
   const enterAs = (p: Persona) => {
     setPersona(p);
     skipOnboarding();
@@ -93,37 +123,24 @@ export default function LandingPage() {
           {/* Custom identity entry — the "from scratch" path */}
           <Card
             interactive
-            onClick={() => {
-              if (state.customProfile) {
-                setPersona("myself");
-                toast(`Welcome back, ${state.customProfile.name.split(" ")[0]}`, {
-                  description: "Your saved student space on this device",
-                });
-                router.push("/dashboard");
-              } else {
-                router.push("/onboarding");
-              }
-            }}
+            onClick={continueAsMe}
             className="group mt-3 border-accent-border bg-accent-soft/50 p-4"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                if (state.customProfile) {
-                  setPersona("myself");
-                  router.push("/dashboard");
-                } else {
-                  router.push("/onboarding");
-                }
-              }
+              if (e.key === "Enter" || e.key === " ") continueAsMe();
             }}
             aria-label={
-              state.customProfile ? `Continue as ${state.customProfile.name}` : "Set up your own space"
+              myProfile ? `Continue as ${myProfile.name}` : "Set up your own space"
             }
           >
             <div className="flex items-start gap-3">
-              {state.customProfile ? (
-                <Avatar name={state.customProfile.name} id="stu_me" size={38} />
+              {myProfile ? (
+                <Avatar
+                  name={myProfile.name}
+                  id={myPersona === "myself_lecturer" ? "lec_me" : "stu_me"}
+                  size={38}
+                />
               ) : (
                 <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-accent text-white">
                   <Sparkles className="size-4.5" />
@@ -132,17 +149,15 @@ export default function LandingPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <p className="text-[13.5px] font-semibold text-ink">
-                    {state.customProfile
-                      ? state.customProfile.name
-                      : "Your name, courses and timetable"}
+                    {myProfile ? myProfile.name : "Your name, courses and timetable"}
                   </p>
                   <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
                 </div>
                 <p className="text-[12px] font-medium text-accent">
-                  {state.customProfile ? "Continue as me · one tap" : "Map my own student space"}
+                  {myProfile ? "Continue as me · one tap" : "Map my own student space"}
                 </p>
                 <p className="mt-1 truncate text-[12px] text-ink-faint">
-                  {state.customProfile
+                  {myProfile
                     ? "Saved on this device — your details resume where you left off"
                     : "Type your details once, get courses, timetable and an AI study companion"}
                 </p>
@@ -231,18 +246,8 @@ export default function LandingPage() {
         </section>
 
         <div className="mt-10">
-          <Button
-            size="lg"
-            onClick={() => {
-              if (state.customProfile) {
-                setPersona("myself");
-                router.push("/dashboard");
-              } else {
-                router.push("/onboarding");
-              }
-            }}
-          >
-            {state.customProfile ? "Continue to my space" : "Set up my own space"}{" "}
+          <Button size="lg" onClick={continueAsMe}>
+            {myProfile ? "Continue to my space" : "Set up my own space"}{" "}
             <ArrowRight className="size-4" />
           </Button>
         </div>

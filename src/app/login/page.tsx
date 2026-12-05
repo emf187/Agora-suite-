@@ -1,15 +1,22 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, GraduationCap, UserRound } from "lucide-react";
+import { ArrowLeft, GraduationCap, KeyRound, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { Badge, Button, Card, Input, Label } from "@/components/ui/core";
 import { cn } from "@/lib/utils";
+import {
+  findProfile,
+  listProfiles,
+  normalizeCode,
+  type ProfileMeta,
+} from "@/lib/profiles";
 
 type AccountType = "undergraduate" | "postgraduate" | "phd" | "lecturer";
+type Mode = "space" | "account";
 
 const TYPES: { id: AccountType; title: string; blurb: string; icon: React.ComponentType<{ className?: string }> }[] = [
   {
@@ -42,16 +49,78 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setPersona, skipOnboarding } = useAgora();
+  const { setPersona, skipOnboarding, signInWithCode, state } = useAgora();
 
+  const [mode, setMode] = useState<Mode>("space");
   const [step, setStep] = useState<"choose" | "credentials">("choose");
   const [accountType, setAccountType] = useState<AccountType>("undergraduate");
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [profiles, setProfiles] = useState<ProfileMeta[]>([]);
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState("");
+
+  useEffect(() => {
+    // Defer the read so the login page can prerender without touching
+    // localStorage, then fill the saved-profile list after mount.
+    const t = setTimeout(() => setProfiles(listProfiles()), 0);
+    return () => clearTimeout(t);
+  }, []);
+
+  const activeProfile = useMemo(() => {
+    const student = state.customProfile
+      ? {
+          name: state.customProfile.name,
+          code: state.accessCode ?? "",
+          kind: "Student",
+        }
+      : null;
+    const lecturer = state.customLecturer
+      ? {
+          name: state.customLecturer.name,
+          code: state.accessCode ?? "",
+          kind: "Lecturer",
+        }
+      : null;
+
+    if (state.persona === "myself_lecturer" && lecturer) return lecturer;
+    if (state.persona === "myself" && student) return student;
+    return student ?? lecturer;
+  }, [
+    state.customProfile,
+    state.customLecturer,
+    state.accessCode,
+    state.persona,
+  ]);
+
+  const otherProfiles = useMemo(
+    () => profiles.filter((p) => p.code !== activeProfile?.code),
+    [profiles, activeProfile?.code],
+  );
+
   const label = TYPES.find((t) => t.id === accountType)!.title;
   const isLecturer = accountType === "lecturer";
+
+  const openWithCode = (raw: string) => {
+    const normalized = normalizeCode(raw);
+    if (!normalized) {
+      setCodeError("Enter the access code shown on your Profile page.");
+      return;
+    }
+    const result = signInWithCode(normalized);
+    if (result !== "ok") {
+      setCodeError("No saved profile matches that code on this device.");
+      return;
+    }
+    const meta = findProfile(normalized);
+    setCodeError("");
+    toast.success(meta ? `Welcome back, ${meta.name.split(" ")[0]}` : "Welcome back", {
+      description: "Your saved space is open on this device.",
+    });
+    router.replace("/dashboard");
+  };
 
   const enterDemo = async (why?: string) => {
     // Demo fallback: drop the user into the matching sample workspace.
@@ -123,112 +192,255 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        {step === "choose" ? (
+        <div className="mt-8 grid grid-cols-2 gap-1 rounded-2xl border border-line bg-sunken p-1">
+          <button
+            type="button"
+            onClick={() => setMode("space")}
+            aria-pressed={mode === "space"}
+            className={cn(
+              "rounded-xl px-3 py-2 text-[12.5px] font-medium transition-colors",
+              mode === "space"
+                ? "bg-surface text-ink shadow-sm"
+                : "text-ink-soft hover:text-ink",
+            )}
+          >
+            My space
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("account")}
+            aria-pressed={mode === "account"}
+            className={cn(
+              "rounded-xl px-3 py-2 text-[12.5px] font-medium transition-colors",
+              mode === "account"
+                ? "bg-surface text-ink shadow-sm"
+                : "text-ink-soft hover:text-ink",
+            )}
+          >
+            Agora account
+          </button>
+        </div>
+
+        {mode === "space" ? (
           <>
-            <h1 className="mt-10 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-              Choose your account type
+            <h1 className="mt-8 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+              Welcome back
             </h1>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
-              Pick the one that describes you. You can switch types after logout.
+              Open the profile saved on this device. Your access code is on your Profile page.
             </p>
 
-            <div className="mt-5 grid grid-cols-1 gap-2.5">
-              {TYPES.map((t) => {
-                const active = accountType === t.id;
-                const Icon = t.icon;
-                return (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setAccountType(t.id)}
-                    aria-pressed={active}
-                    className={cn(
-                      "flex items-start gap-3 rounded-3xl border p-3.5 text-left transition-colors",
-                      active
-                        ? "border-accent bg-accent-soft/60"
-                        : "border-line bg-surface hover:bg-sunken",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex size-9 shrink-0 items-center justify-center rounded-md",
-                        active ? "bg-accent text-white" : "bg-accent-soft text-accent",
-                      )}
-                    >
-                      <Icon className="size-4" />
+            {activeProfile?.code ? (
+              <Card className="mt-5 p-4">
+                <button
+                  type="button"
+                  onClick={() => openWithCode(activeProfile.code)}
+                  className="flex w-full items-center gap-3 text-left"
+                >
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                    <UserRound className="size-4.5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13.5px] font-semibold text-ink">
+                      Continue as {activeProfile.name}
                     </span>
-                    <span className="min-w-0">
-                      <span className="block text-[13.5px] font-semibold text-ink">{t.title}</span>
-                      <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-faint">
-                        {t.blurb}
-                      </span>
+                    <span className="mt-0.5 block text-[11.5px] text-ink-faint">
+                      {activeProfile.kind} · saved on this device
                     </span>
-                  </button>
-                );
-              })}
-            </div>
+                  </span>
+                  <span className="text-[11.5px] font-medium text-accent">Open</span>
+                </button>
+              </Card>
+            ) : null}
 
-            <Button className="mt-5 w-full" onClick={() => setStep("credentials")}>
-              Continue as {label}
-            </Button>
+            <Card className="mt-4 p-5">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-md bg-accent-soft text-accent">
+                  <KeyRound className="size-4" />
+                </span>
+                <p className="text-[13.5px] font-semibold text-ink">Use your access code</p>
+              </div>
+
+              <form
+                className="mt-4"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  openWithCode(code);
+                }}
+              >
+                <Label htmlFor="access-code">Access code</Label>
+                <Input
+                  id="access-code"
+                  value={code}
+                  onChange={(e) => {
+                    setCode(e.target.value.toUpperCase());
+                    setCodeError("");
+                  }}
+                  placeholder="ABCD-EFGH"
+                  className="mt-1.5 w-full font-mono tracking-[0.12em]"
+                  autoComplete="one-time-code"
+                  spellCheck={false}
+                />
+                {codeError ? (
+                  <p className="mt-2 text-[12px] font-medium text-danger">{codeError}</p>
+                ) : null}
+                <Button type="submit" className="mt-3 w-full" disabled={!code.trim()}>
+                  Open my space
+                </Button>
+              </form>
+            </Card>
+
+            {otherProfiles.length > 0 ? (
+              <div className="mt-5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
+                  Other profiles on this device
+                </p>
+                <div className="mt-2 grid grid-cols-1 gap-2">
+                  {otherProfiles.map((p) => (
+                    <button
+                      key={p.code}
+                      type="button"
+                      onClick={() => openWithCode(p.code)}
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-accent-border hover:bg-accent-soft/40"
+                    >
+                      <span className="min-w-0">
+                        <span className="block truncate text-[12.5px] font-medium text-ink">
+                          {p.name}
+                        </span>
+                        <span className="block text-[11px] text-ink-faint">
+                          {p.level || "Profile"} · {p.code}
+                        </span>
+                      </span>
+                      <span className="text-[11.5px] font-medium text-accent">Open</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+
+            <p className="mt-5 text-[12px] leading-relaxed text-ink-soft">
+              New here?{" "}
+              <Link href="/onboarding" className="font-medium text-accent hover:underline">
+                Create your own space
+              </Link>{" "}
+              — it takes about a minute and gives you an access code.
+            </p>
           </>
         ) : (
           <>
-            <button
-              type="button"
-              onClick={() => setStep("choose")}
-              className="mt-10 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-soft hover:text-accent"
-            >
-              <ArrowLeft className="size-3.5" /> Change account type
-            </button>
-            <h1 className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
-              {label} sign-in
-            </h1>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
-              Enter your {isLecturer ? "staff ID" : "matric number"} and password.
-            </p>
+            {step === "choose" ? (
+              <>
+                <h1 className="mt-8 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+                  Choose your account type
+                </h1>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
+                  Sign in with an Agora ID and password. You can switch types after logout.
+                </p>
 
-            <Card className="mt-5 p-5">
-              <div>
-                <Label htmlFor="login-id">{isLecturer ? "Staff ID" : "Matric number"}</Label>
-                <Input
-                  id="login-id"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  placeholder={isLecturer ? "STF-CS-001" : "CSC/2023/001"}
-                  className="mt-1.5 w-full"
-                  autoComplete="username"
-                  spellCheck={false}
-                />
-              </div>
-              <div className="mt-4">
-                <Label htmlFor="login-password">Password</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="mt-1.5 w-full"
-                  autoComplete="current-password"
-                />
-              </div>
+                <div className="mt-5 grid grid-cols-1 gap-2.5">
+                  {TYPES.map((t) => {
+                    const active = accountType === t.id;
+                    const Icon = t.icon;
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        onClick={() => setAccountType(t.id)}
+                        aria-pressed={active}
+                        className={cn(
+                          "flex items-start gap-3 rounded-3xl border p-3.5 text-left transition-colors",
+                          active
+                            ? "border-accent bg-accent-soft/60"
+                            : "border-line bg-surface hover:bg-sunken",
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "flex size-9 shrink-0 items-center justify-center rounded-md",
+                            active ? "bg-accent text-white" : "bg-accent-soft text-accent",
+                          )}
+                        >
+                          <Icon className="size-4" />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[13.5px] font-semibold text-ink">
+                            {t.title}
+                          </span>
+                          <span className="mt-0.5 block text-[11.5px] leading-snug text-ink-faint">
+                            {t.blurb}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
 
-              <Button className="mt-4 w-full" onClick={handleLogin} disabled={busy}>
-                {busy ? "Signing in…" : "Sign in"}
-              </Button>
+                <Button className="mt-5 w-full" onClick={() => setStep("credentials")}>
+                  Continue as {label}
+                </Button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setStep("choose")}
+                  className="mt-8 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-ink-soft hover:text-accent"
+                >
+                  <ArrowLeft className="size-3.5" /> Change account type
+                </button>
+                <h1 className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+                  {label} sign-in
+                </h1>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
+                  Enter your {isLecturer ? "staff ID" : "matric number"} and password.
+                </p>
 
-              <div className="mt-3 rounded-xl bg-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
-                Demo accounts · password <span className="font-mono text-ink-soft">AgoraDemo123!</span>
-                <br />
-                Lecturer <span className="font-mono text-ink-soft">STF-CS-001</span> · Student{" "}
-                <span className="font-mono text-ink-soft">CSC/2023/001</span>
-              </div>
-            </Card>
+                <Card className="mt-5 p-5">
+                  <div>
+                    <Label htmlFor="login-id">
+                      {isLecturer ? "Staff ID" : "Matric number"}
+                    </Label>
+                    <Input
+                      id="login-id"
+                      value={loginId}
+                      onChange={(e) => setLoginId(e.target.value)}
+                      placeholder={isLecturer ? "STF-CS-001" : "CSC/2023/001"}
+                      className="mt-1.5 w-full"
+                      autoComplete="username"
+                      spellCheck={false}
+                    />
+                  </div>
+                  <div className="mt-4">
+                    <Label htmlFor="login-password">Password</Label>
+                    <Input
+                      id="login-password"
+                      type="password"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="mt-1.5 w-full"
+                      autoComplete="current-password"
+                    />
+                  </div>
 
-            <p className="mt-3 text-[11px] text-ink-soft">
-              Account type is remembered on this device. Wrong-type IDs are rejected by the API.
-            </p>
+                  <Button className="mt-4 w-full" onClick={handleLogin} disabled={busy}>
+                    {busy ? "Signing in…" : "Sign in"}
+                  </Button>
+
+                  <div className="mt-3 rounded-xl bg-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
+                    Demo accounts · password{" "}
+                    <span className="font-mono text-ink-soft">AgoraDemo123!</span>
+                    <br />
+                    Lecturer <span className="font-mono text-ink-soft">STF-CS-001</span> · Student{" "}
+                    <span className="font-mono text-ink-soft">CSC/2023/001</span>
+                  </div>
+                </Card>
+
+                <p className="mt-3 text-[11px] text-ink-soft">
+                  Account type is remembered on this device. Wrong-type IDs are rejected by the API.
+                </p>
+              </>
+            )}
           </>
         )}
       </div>

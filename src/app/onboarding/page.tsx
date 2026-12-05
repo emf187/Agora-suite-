@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -65,7 +65,6 @@ export default function OnboardingPage() {
   const [faculty, setFaculty] = useState("");
   const [department, setDepartment] = useState("");
   const [programme, setProgramme] = useState("");
-  const [mode, setMode] = useState<"full-time" | "part-time" | undefined>(undefined);
   const [currentSemester, setCurrentSemester] = useState<number | undefined>(undefined);
   const [cgpa, setCgpa] = useState<string | undefined>(undefined);
 
@@ -79,9 +78,17 @@ export default function OnboardingPage() {
     return [];
   });
   const [error, setError] = useState("");
+  const [finishing, setFinishing] = useState(false);
+  const enteredRef = useRef(false);
 
   const [generated, setGenerated] = useState("");
-  const accessCode = state.accessCode ?? generated;
+  // Reuse the code only when editing the profile that is currently active.
+  // A genuinely new identity (or the other role's profile) must get a fresh
+  // code, otherwise two profiles collide on the same snapshot key.
+  const editingActiveProfile =
+    (role === "student" && state.persona === "myself" && Boolean(existingStudent)) ||
+    (role === "lecturer" && state.persona === "myself_lecturer" && Boolean(existingLecturer));
+  const accessCode = editingActiveProfile ? state.accessCode ?? generated : generated;
 
   useEffect(() => {
     if (step === 3 && !accessCode) {
@@ -89,6 +96,33 @@ export default function OnboardingPage() {
       return () => clearTimeout(t);
     }
   }, [step, accessCode]);
+
+  // Navigate only after the provider has committed the new identity. Calling
+  // router.replace immediately after completeOnboarding can race the state
+  // update and let the app layout bounce the new user back to setup.
+  useEffect(() => {
+    if (!finishing || enteredRef.current || !state.onboarded) return;
+    const ready =
+      role === "lecturer"
+        ? state.customLecturer?.name === name.trim()
+        : state.customProfile?.name === name.trim();
+    if (!ready) return;
+
+    enteredRef.current = true;
+    toast.success(`Welcome to Agora, ${name.trim().split(" ")[0] || "there"}`, {
+      description: `Access code ${accessCode} — find it anytime in Profile.`,
+    });
+    router.replace("/dashboard");
+  }, [
+    finishing,
+    state.onboarded,
+    state.customProfile,
+    state.customLecturer,
+    role,
+    name,
+    accessCode,
+    router,
+  ]);
 
   const roleChosen = role !== null;
   const stepIndex = step ?? 0;
@@ -106,6 +140,7 @@ export default function OnboardingPage() {
     setFaculty("");
     setDepartment("");
     setPicked([]);
+    setGenerated("");
     setStep(1);
   };
 
@@ -163,16 +198,13 @@ export default function OnboardingPage() {
       student_type: role === "student" ? studentType : undefined,
       faculty: role === "student" ? faculty : undefined,
       programme: role === "student" ? programme : undefined,
-      mode: role === "student" ? mode : undefined,
       current_semester: role === "student" ? currentSemester : undefined,
       cgpa: role === "student" ? cgpa : undefined,
     };
 
+    if (finishing) return;
+    setFinishing(true);
     completeOnboarding(setup, accessCode);
-    toast.success(`Welcome to Agora, ${name.trim().split(" ")[0]}`, {
-      description: `Access code ${accessCode} — find it anytime in Profile.`,
-    });
-    router.replace("/dashboard");
   };
 
   const skip = () => {
@@ -336,7 +368,11 @@ export default function OnboardingPage() {
                       <Select
                         id="ob-type"
                         value={studentType || "undergraduate"}
-                        onChange={(e) => setStudentType(e.target.value as any)}
+                        onChange={(e) =>
+                          setStudentType(
+                            e.target.value as "undergraduate" | "postgraduate" | "phd",
+                          )
+                        }
                         className="mt-1.5"
                       >
                         <option value="undergraduate">Undergraduate</option>
@@ -581,8 +617,13 @@ export default function OnboardingPage() {
                 Continue <ArrowRight className="size-4" />
               </Button>
             ) : (
-              <Button onClick={finish} disabled={!accessCode} className="w-full sm:w-auto">
-                <Sparkles className="size-4" /> Enter my space
+              <Button
+                onClick={finish}
+                disabled={!accessCode || finishing}
+                className="w-full sm:w-auto"
+              >
+                <Sparkles className="size-4" />{" "}
+                {finishing ? "Opening your space…" : "Enter my space"}
               </Button>
             )}
           </div>
