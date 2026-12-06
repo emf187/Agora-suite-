@@ -3,17 +3,20 @@
 import React from "react";
 import {
   CircleAlert,
+  Download,
   LocateFixed,
   MapPin,
   Play,
   Radio,
   Square,
   Timer,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { canonicalRegisterId, classRoster } from "@/lib/attendance";
+import { downloadExcel } from "@/lib/excel";
 import {
   Badge,
   Button,
@@ -47,7 +50,7 @@ export function LecturerConsole() {
     lecturesCoursesOf,
     openAttendance,
     closeAttendance,
-    checkAttendance,
+    checkAttendanceMany,
   } = useAgora();
 
   const myCourses = lecturesCoursesOf(viewer.id);
@@ -75,21 +78,26 @@ export function LecturerConsole() {
     closeAttendanceRef.current = closeAttendance;
   }, [closeAttendance]);
 
-  // Verified live check-ins become rows in the local semester register.
+  // Verified live check-ins become rows in the local semester register. The
+  // batch write means "Verify all" lands as one register update, not one
+  // notification per student.
   React.useEffect(() => {
     const id = attendanceRef.current;
     if (!id || host.students.length === 0) return;
-    for (const student of host.students) {
-      if (student.status !== "verified" || syncedRef.current.has(student.id)) {
-        continue;
-      }
-      checkAttendance(id, canonicalRegisterId(student.id, classRoster()), {
-        name: student.name,
-        matric: student.matric,
-      });
-      syncedRef.current.add(student.id);
-    }
-  }, [host.students, checkAttendance]);
+    const pending = host.students.filter(
+      (student) =>
+        student.status === "verified" && !syncedRef.current.has(student.id),
+    );
+    if (pending.length === 0) return;
+    checkAttendanceMany(
+      id,
+      pending.map((student) => ({
+        studentId: canonicalRegisterId(student.id, classRoster()),
+        meta: { name: student.name, matric: student.matric },
+      })),
+    );
+    for (const student of pending) syncedRef.current.add(student.id);
+  }, [host.students, checkAttendanceMany]);
 
   // End the register when the live session ends.
   React.useEffect(() => {
@@ -209,6 +217,60 @@ export function LecturerConsole() {
     syncedRef.current = new Set();
   };
 
+  const verifyAll = async () => {
+    const pending = host.students.filter(
+      (student) => student.status !== "left" && student.status !== "verified",
+    );
+    if (pending.length === 0) return;
+    const needsReview = pending.filter(
+      (student) => student.status === "flagged",
+    ).length;
+    const reviewNote =
+      needsReview > 0
+        ? ` ${needsReview} of them ${needsReview === 1 ? "needs" : "need"} review.`
+        : "";
+    const ok = window.confirm(
+      `Verify all ${pending.length} student${pending.length === 1 ? "" : "s"}?${reviewNote} This marks everyone currently in the session as present and adds them to the attendance register.`,
+    );
+    if (!ok) return;
+    const count = await host.verifyAll();
+    if (count > 0) {
+      toast.success(`${count} student${count === 1 ? "" : "s"} verified`, {
+        description:
+          "The verified list was added to the attendance register automatically.",
+      });
+    }
+  };
+
+  const exportSheet = () => {
+    const verifiedStudents = host.students.filter(
+      (student) => student.status === "verified",
+    );
+    if (verifiedStudents.length === 0) {
+      toast.error("No verified students yet");
+      return;
+    }
+    const code = host.session?.courseCode ?? "Class";
+    downloadExcel(
+      `${code.replace(/\s+/g, "")}_verified_${new Date().toISOString().slice(0, 10)}`,
+      "Verified roster",
+      ["Student", "Matric", "Status", "Checked in", "Distance"],
+      verifiedStudents.map((student) => [
+        student.name,
+        student.matric ?? "",
+        student.status,
+        student.checkinAt
+          ? new Date(student.checkinAt).toLocaleString()
+          : "Manual",
+        student.geo?.distanceM != null ? `${student.geo.distanceM} m` : "",
+      ]),
+      `${code} — Verified live roster`,
+    );
+    toast.success("Sheet exported", {
+      description: "Open the file in Excel or Google Sheets.",
+    });
+  };
+
   if (myCourses.length === 0) {
     return (
       <Card className="p-5">
@@ -248,6 +310,9 @@ export function LecturerConsole() {
       (s) => s.status === "verified",
     ).length;
     const flagged = host.students.filter((s) => s.status === "flagged").length;
+    const pendingVerify = host.students.filter(
+      (s) => s.status !== "left" && s.status !== "verified",
+    ).length;
 
     return (
       <div className="flex flex-col gap-5">
@@ -343,9 +408,28 @@ export function LecturerConsole() {
                 {host.students.length} joined
               </p>
             </div>
-            <Badge variant={flagged ? "danger" : "success"}>
-              <Radio className="size-3" /> Live
-            </Badge>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void verifyAll()}
+                disabled={pendingVerify === 0}
+              >
+                <UserCheck className="size-3.5" /> Verify all
+                {pendingVerify ? ` (${pendingVerify})` : ""}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={exportSheet}
+                disabled={verified === 0}
+              >
+                <Download className="size-3.5" /> Export sheet
+              </Button>
+              <Badge variant={flagged ? "danger" : "success"}>
+                <Radio className="size-3" /> Live
+              </Badge>
+            </div>
           </div>
           <RosterTable
             students={host.students}

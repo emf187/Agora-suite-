@@ -267,6 +267,11 @@ interface AgoraStore {
     studentId: string,
     meta?: { name: string; matric?: string },
   ): boolean;
+  /** Add many verified students in one state update and one notification. */
+  checkAttendanceMany(
+    sessionId: string,
+    entries: { studentId: string; meta?: { name: string; matric?: string } }[],
+  ): number;
   openAttendance(courseId: string, date: string): string;
   closeAttendance(id: string): void;
 
@@ -1103,6 +1108,43 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           href: "/attendance",
         });
         return true;
+      },
+
+      checkAttendanceMany: (sessionId, entries) => {
+        const session = state.attendanceSessions.find((s) => s.id === sessionId);
+        if (!session || session.status !== "open") return 0;
+        const present = new Set(session.presentIds);
+        const meta = { ...session.presentMeta };
+        let added = 0;
+        for (const entry of entries) {
+          if (present.has(entry.studentId)) continue;
+          present.add(entry.studentId);
+          added += 1;
+          if (entry.meta) meta[entry.studentId] = entry.meta;
+        }
+        if (added === 0) return 0;
+        setState((s) => ({
+          ...s,
+          attendanceSessions: s.attendanceSessions.map((x) =>
+            x.id === sessionId
+              ? {
+                  ...x,
+                  presentIds: [...present],
+                  presentMeta: meta,
+                }
+              : x,
+          ),
+        }));
+        const c = seed.courses.find((x) => x.id === session.courseId);
+        notify({
+          userId: "*lecturers*",
+          courseId: session.courseId,
+          type: "checkin",
+          title: `${added} student${added === 1 ? "" : "s"} checked in - ${c?.code ?? session.courseId}`,
+          body: `Live session: ${present.size} present so far.`,
+          href: "/attendance",
+        });
+        return added;
       },
 
       openAttendance: (courseId, date) => {

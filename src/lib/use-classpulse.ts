@@ -892,6 +892,54 @@ export function useClassPulseHost() {
     [append, broadcastRoster, commitStudents],
   );
 
+  /**
+   * Verify every student still in the session in one action. Each student gets
+   * their own ledger entry, so the hash chain and per-student receipts stay
+   * intact. The host's register sync effect then writes the whole batch.
+   */
+  const verifyAll = React.useCallback(async () => {
+    const s = sessionRef.current;
+    if (!s || s.status === "closed") return 0;
+    const now = Date.now();
+    const targets = studentsRef.current.filter(
+      (st) => st.status !== "left" && st.status !== "verified",
+    );
+    if (targets.length === 0) return 0;
+
+    const targetIds = new Set(targets.map((st) => st.id));
+    const updated = studentsRef.current.map((st) =>
+      targetIds.has(st.id)
+        ? {
+            ...st,
+            status: "verified" as const,
+            manual: true,
+            lastSeenAt: now,
+          }
+        : st,
+    );
+    commitStudents(updated);
+
+    for (const student of targets) {
+      await append({
+        type: "student.manual",
+        actorId: s.hostId,
+        studentId: student.id,
+        data: {
+          name: student.name,
+          status: "verified",
+          previous: student.status,
+          bulk: true,
+        },
+      });
+    }
+
+    for (const student of updated) {
+      if (targetIds.has(student.id)) onVerifiedRef.current?.(student);
+    }
+    broadcastRoster();
+    return targets.length;
+  }, [append, broadcastRoster, commitStudents]);
+
   const reset = React.useCallback(() => {
     transportRef.current?.close();
     transportRef.current = null;
@@ -958,6 +1006,7 @@ export function useClassPulseHost() {
     end,
     extendCheckin,
     manualVerify,
+    verifyAll,
     reconnect,
     reset,
     setError,
