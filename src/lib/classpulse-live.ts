@@ -2,7 +2,7 @@
  * ClassPulse Live — PWA-safe presence sessions.
  *
  * What works in a browser today:
- *   - short-lived room codes and a rotating check-in code (HMAC, 30 s step)
+ *   - a room code and a check-in code fixed for the lifetime of the session
  *   - GPS geofence evidence with accuracy
  *   - device-motion evidence (steps / moving)
  *   - peer-to-peer session sync over WebRTC (PeerJS) + same-browser tabs
@@ -14,7 +14,6 @@
  *   - Play Integrity / App Attest device attestation
  */
 
-export const CODE_STEP_MS = 30_000;
 export const CODE_DIGITS = 6;
 export const ROOM_LENGTH = 6;
 export const ROOM_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -234,14 +233,6 @@ export function formatCheckCode(raw: string): string {
   return clean.length > 3 ? `${clean.slice(0, 3)} ${clean.slice(3)}` : clean;
 }
 
-export function currentStep(now = Date.now()): number {
-  return Math.floor(now / CODE_STEP_MS);
-}
-
-export function secondsLeftInStep(now = Date.now()): number {
-  return Math.ceil((CODE_STEP_MS - (now % CODE_STEP_MS)) / 1000);
-}
-
 async function hmac(secret: string, value: string): Promise<Uint8Array> {
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
@@ -255,32 +246,29 @@ async function hmac(secret: string, value: string): Promise<Uint8Array> {
   return new Uint8Array(sig);
 }
 
-/** Six-digit code derived from the session secret and the current time step. */
-export async function codeForStep(
+/** Six-digit code derived from the session secret and the room, fixed for the class. */
+export async function sessionCode(
   secret: string,
   room: string,
-  step = currentStep(),
 ): Promise<string> {
-  const bytes = await hmac(secret, `${normalizeRoomCode(room)}:${step}`);
+  const bytes = await hmac(secret, `session:${normalizeRoomCode(room)}`);
   const value =
     ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0;
   return String(value % 1_000_000).padStart(CODE_DIGITS, "0");
 }
 
-/** Accept the current step and one step either side (clock skew / typing time). */
+/**
+ * Accept the code printed on the host screen. The code no longer rotates, so
+ * a student who reads it at the start of class can still check in later.
+ */
 export async function verifyCode(
   secret: string,
   room: string,
   code: string,
-  now = Date.now(),
 ): Promise<boolean> {
   const clean = normalizeCheckCode(code);
   if (clean.length !== CODE_DIGITS) return false;
-  const step = currentStep(now);
-  for (const s of [step - 1, step, step + 1]) {
-    if ((await codeForStep(secret, room, s)) === clean) return true;
-  }
-  return false;
+  return clean === (await sessionCode(secret, room));
 }
 
 /* ------------------------------------------------------------------ */

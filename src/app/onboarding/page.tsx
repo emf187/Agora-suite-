@@ -24,6 +24,18 @@ import { generateAccessCode } from "@/lib/profiles";
 const LEVELS = ["100 Level", "200 Level", "300 Level", "400 Level", "500 Level"];
 const TITLES = ["Dr.", "Engr.", "Prof.", "Mr.", "Mrs."];
 
+/**
+ * Where to send the user after setup. The app layout preserves the page they
+ * were trying to open (for example a scanned ClassPulse join link) in `next`.
+ */
+function nextHref(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const raw = new URLSearchParams(window.location.search).get("next");
+  if (!raw) return "/dashboard";
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return "/dashboard";
+}
+
 export default function OnboardingPage() {
   const router = useRouter();
   const { state, courses, completeOnboarding, skipOnboarding, person } = useAgora();
@@ -115,7 +127,7 @@ export default function OnboardingPage() {
     toast.success(`Welcome to Agora, ${name.trim().split(" ")[0] || "there"}`, {
       description: `Access code ${accessCode} — find it anytime in Profile.`,
     });
-    router.replace("/dashboard");
+    router.replace(nextHref());
   }, [
     finishing,
     state.onboarded,
@@ -215,7 +227,7 @@ export default function OnboardingPage() {
     toast("Exploring with the sample students", {
       description: "Sample data · University of Maritime Studies (fictional)",
     });
-    router.push("/dashboard");
+    router.push(nextHref());
   };
 
   return (

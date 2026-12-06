@@ -18,7 +18,15 @@ function FreshGate({ children }: { children: React.ReactNode }) {
   const needsSetup = hydrated && !state.onboarded;
 
   React.useEffect(() => {
-    if (needsSetup) router.replace("/onboarding");
+    if (!needsSetup) return;
+    // Preserve the page the student was trying to open (for example a scanned
+    // /locator?room=... link) so finishing setup returns them to the class.
+    const next = `${window.location.pathname}${window.location.search}`;
+    router.replace(
+      next && next !== "/"
+        ? `/onboarding?next=${encodeURIComponent(next)}`
+        : "/onboarding",
+    );
   }, [needsSetup, router]);
 
   if (needsSetup) {

@@ -157,7 +157,7 @@ function AttendanceView() {
     <div>
       <PageHeading
         title="Attendance"
-        description="Semester register with a 75% threshold. Live check-ins come from ClassPulse: rotating code, GPS and motion evidence, device checks, and a tamper-evident log."
+        description="Semester register with a 75% threshold. Live check-ins come from ClassPulse: session code, GPS and motion evidence, device checks, and a tamper-evident log."
       />
 
       {/* Controls */}

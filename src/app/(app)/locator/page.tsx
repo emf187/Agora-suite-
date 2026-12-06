@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { Suspense } from "react";
 import { Radio, Smartphone } from "lucide-react";
 import { Ready } from "@/components/ready";
 import { Badge, Card, PageHeading } from "@/components/ui/core";
@@ -24,7 +24,7 @@ function LocatorView() {
     <div>
       <PageHeading
         title="ClassPulse"
-        description="Live class presence: a rotating check-in code, GPS and motion evidence, a peer-to-peer roster, and a tamper-evident log. The native app will add BLE ranging, background alerts, and device attestation."
+        description="Live class presence: a fixed session check-in code, GPS and motion evidence, a peer-to-peer roster, and a tamper-evident log. The native app will add BLE ranging, background alerts, and device attestation."
         actions={
           <Badge variant="accent">
             <Radio className="size-3" /> PWA live
@@ -32,7 +32,15 @@ function LocatorView() {
         }
       />
 
-      {isLecturer ? <LecturerConsole /> : <StudentConsole />}
+      <Suspense
+        fallback={
+          <Card className="p-5 text-[12.5px] text-ink-faint">
+            Loading ClassPulse…
+          </Card>
+        }
+      >
+        {isLecturer ? <LecturerConsole /> : <StudentConsole />}
+      </Suspense>
 
       <Card className="mt-5 p-4 sm:p-5">
         <div className="flex items-start gap-3">
@@ -44,7 +52,7 @@ function LocatorView() {
               What this browser can verify
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              <Badge variant="success">rotating 6-digit code</Badge>
+              <Badge variant="success">fixed session check-in code</Badge>
               <Badge variant="success">GPS geofence + accuracy</Badge>
               <Badge variant="success">motion evidence</Badge>
               <Badge variant="success">device / matric reuse flags</Badge>

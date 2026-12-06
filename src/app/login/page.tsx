@@ -47,6 +47,15 @@ const TYPES: { id: AccountType; title: string; blurb: string; icon: React.Compon
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
 
+/** Return to the page that sent the user to sign-in (for example a join link). */
+function nextHref(): string {
+  if (typeof window === "undefined") return "/dashboard";
+  const raw = new URLSearchParams(window.location.search).get("next");
+  if (!raw) return "/dashboard";
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return "/dashboard";
+}
+
 export default function LoginPage() {
   const router = useRouter();
   const { setPersona, skipOnboarding, signInWithCode, state } = useAgora();
@@ -119,7 +128,7 @@ export default function LoginPage() {
     toast.success(meta ? `Welcome back, ${meta.name.split(" ")[0]}` : "Welcome back", {
       description: "Your saved space is open on this device.",
     });
-    router.replace("/dashboard");
+    router.replace(nextHref());
   };
 
   const enterDemo = async (why?: string) => {
@@ -129,7 +138,7 @@ export default function LoginPage() {
     toast.success(`Signed in as ${label}`, {
       description: why ?? "Demo session · use the profile menu to switch roles",
     });
-    router.replace("/dashboard");
+    router.replace(nextHref());
   };
 
   const handleLogin = async () => {

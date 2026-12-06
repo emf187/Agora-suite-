@@ -158,7 +158,6 @@ export function StudyCircleHost({ viewer }: { viewer: Person }) {
         <SessionCodeCard
           session={session}
           code={host.code}
-          secondsLeft={host.secondsLeft}
           origin={origin}
           linkMode={host.linkMode}
           onRetry={host.reconnect}

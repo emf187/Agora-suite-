@@ -14,6 +14,7 @@ import {
   Smartphone,
   UserX,
 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { Badge, Button, Card, Input, Label } from "@/components/ui/core";
@@ -25,7 +26,6 @@ import {
   makeGeoEvidence,
   normalizeCheckCode,
   normalizeRoomCode,
-  secondsLeftInStep,
   shortHash,
   type GeoEvidence,
   type MotionEvidence,
@@ -59,17 +59,29 @@ function readJoinParams(): { room: string; code: string } {
 
 export function StudentConsole() {
   const { viewer } = useAgora();
+  const searchParams = useSearchParams();
   const guest = useClassPulseGuest();
   const geo = useGeolocation();
   const motion = useMotionEvidence();
   const now = useNow(1000);
 
-  // The page only mounts after hydration (`Ready`), so reading the query
-  // string during initialization is safe and avoids a second render.
-  const [initialJoin] = React.useState(readJoinParams);
-  const [room, setRoom] = React.useState(initialJoin.room);
-  const [code, setCode] = React.useState(initialJoin.code);
-  const [checkCode, setCheckCode] = React.useState(initialJoin.code);
+  // `useSearchParams` updates on client-side transitions, which is how the
+  // student returns here after setup. The window fallback keeps a direct
+  // scan working during the first render.
+  const roomParam = formatRoomCode(
+    searchParams.get("room") ?? readJoinParams().room,
+  );
+  const codeParam = formatCheckCode(
+    searchParams.get("code") ?? readJoinParams().code,
+  );
+  const [roomDraft, setRoomDraft] = React.useState<string | null>(null);
+  const [codeDraft, setCodeDraft] = React.useState<string | null>(null);
+  const [checkCodeDraft, setCheckCodeDraft] = React.useState<string | null>(
+    null,
+  );
+  const room = roomDraft ?? roomParam;
+  const code = codeDraft ?? codeParam;
+  const checkCode = checkCodeDraft ?? codeParam;
   const [shareRange, setShareRange] = React.useState(true);
   const [busy, setBusy] = React.useState(false);
 
@@ -78,19 +90,15 @@ export function StudentConsole() {
   const joinGuest = guest.join;
   const autoJoinRef = React.useRef(false);
   React.useEffect(() => {
-    if (autoJoinRef.current || !initialJoin.room) return;
+    if (autoJoinRef.current || !roomParam) return;
     autoJoinRef.current = true;
-    joinGuest(
-      initialJoin.room,
-      initialJoin.code,
-      liveIdentityFor(viewer, "student"),
-    );
-  }, [initialJoin, joinGuest, viewer]);
+    joinGuest(roomParam, codeParam, liveIdentityFor(viewer, "student"));
+  }, [roomParam, codeParam, joinGuest, viewer]);
 
   const join = () => {
     const ok = joinGuest(room, code, liveIdentityFor(viewer, "student"));
     if (ok && normalizeCheckCode(code).length === 6) {
-      setCheckCode(formatCheckCode(code));
+      setCheckCodeDraft(formatCheckCode(code));
     }
   };
 
@@ -145,7 +153,7 @@ export function StudentConsole() {
           geo={geo}
           motion={motion}
           checkCode={checkCode}
-          setCheckCode={setCheckCode}
+          setCheckCode={setCheckCodeDraft}
           shareRange={shareRange}
           setShareRange={setShareRange}
           busy={busy}
@@ -216,8 +224,8 @@ export function StudentConsole() {
               Join a live session
             </h2>
             <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-soft">
-              Enter the room code to join. The current 6-digit code is only
-              needed when you check in. Your location and motion are collected
+              Enter the room code to join. The 6-digit check-in code stays the
+              same for the whole class. Your location and motion are collected
               only when you check in.
             </p>
           </div>
@@ -234,7 +242,7 @@ export function StudentConsole() {
               value={room}
               onChange={(e) => {
                 const match = e.target.value.match(/[?&]room=([a-z0-9]+)/i);
-                setRoom(formatRoomCode(match ? match[1] : e.target.value));
+                setRoomDraft(formatRoomCode(match ? match[1] : e.target.value));
               }}
               placeholder="ABC-123"
               autoCapitalize="characters"
@@ -245,12 +253,12 @@ export function StudentConsole() {
           </div>
           <div>
             <Label htmlFor="cp-join-code">
-              Current 6-digit code (optional at join)
+              6-digit check-in code (optional)
             </Label>
             <Input
               id="cp-join-code"
               value={code}
-              onChange={(e) => setCode(formatCheckCode(e.target.value))}
+              onChange={(e) => setCodeDraft(formatCheckCode(e.target.value))}
               placeholder="123 456"
               inputMode="numeric"
               autoComplete="one-time-code"
@@ -267,7 +275,7 @@ export function StudentConsole() {
             <Navigation className="size-4" /> Join session
           </Button>
           <p className="text-[11.5px] text-ink-faint">
-            The room code connects you. The host&apos;s screen shows the current
+            The room code connects you. The host&apos;s screen shows the fixed
             6-digit code for check-in.
           </p>
         </div>
@@ -320,7 +328,6 @@ function JoinedSession({
   onCheckIn: () => Promise<void>;
 }) {
   const windowLeft = Math.max(0, session.checkinClosesAt - now);
-  const nextCode = secondsLeftInStep(now);
   const receipt = guest.result?.receipt ?? guest.me?.receipt;
   const codeReady = normalizeCheckCode(checkCode).length === 6;
   const canCheckIn =
@@ -421,7 +428,7 @@ function JoinedSession({
           ) : null}
 
           <div className="mt-3">
-            <Label htmlFor="cp-check-code">Current code</Label>
+            <Label htmlFor="cp-check-code">Check-in code</Label>
             <Input
               id="cp-check-code"
               value={checkCode}
@@ -431,23 +438,18 @@ function JoinedSession({
               autoComplete="one-time-code"
               className="font-mono tracking-[0.2em]"
             />
-            <p
-              className={cn(
-                "mt-1 text-[10.5px]",
-                nextCode <= 5 ? "text-warn-ink" : "text-ink-faint",
-              )}
-            >
-              Codes rotate every 30 s · next in {nextCode}s
+            <p className="mt-1 text-[10.5px] text-ink-faint">
+              This code stays the same until the class ends.
             </p>
             {guest.me && !guest.me.codeOk ? (
               <p className="mt-1 text-[11px] font-medium text-warn-ink">
-                You are in the session. Enter the current code from the host to
+                You are in the session. Enter the code from the host screen to
                 check in.
               </p>
             ) : null}
             {!codeReady ? (
               <p className="mt-1 text-[10.5px] text-ink-faint">
-                Enter the current 6-digit code to enable check-in.
+                Enter the 6-digit code to enable check-in.
               </p>
             ) : null}
           </div>

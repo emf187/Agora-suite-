@@ -21,7 +21,6 @@ import {
   Button,
   Card,
   EmptyState,
-  Progress,
 } from "@/components/ui/core";
 import { cn } from "@/lib/utils";
 import {
@@ -52,22 +51,22 @@ import {
 export function SessionCodeCard({
   session,
   code,
-  secondsLeft,
   origin,
   linkMode,
   onRetry,
 }: {
   session: LiveSessionInfo;
   code: string;
-  secondsLeft: number;
   origin: string;
   linkMode: LinkMode;
   onRetry?: () => void;
 }) {
-  // The room code is stable; the rotating code is entered on the check-in
-  // panel. Keeping the rotating code out of the QR/link means a scan still
-  // connects after the code has rotated.
-  const joinUrl = origin ? `${origin}/locator?room=${session.id}` : "";
+  // The check-in code is fixed for the whole class, so it can safely travel in
+  // the join link. Scanning joins the session and fills in the code.
+  const joinUrl =
+    origin && session.id
+      ? `${origin}/locator?room=${session.id}${code ? `&code=${code}` : ""}`
+      : "";
   const roomCode = formatRoomCode(session.id);
   const checkCode = formatCheckCode(code) || "······";
 
@@ -80,8 +79,8 @@ export function SessionCodeCard({
             Join this session
           </h2>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-soft">
-            The room code is the address. The 6-digit code rotates every 30
-            seconds and is entered on the check-in panel.
+            Share the room code or let students scan. The 6-digit check-in code
+            stays the same until the class ends.
           </p>
         </div>
         <LinkBadge mode={linkMode} />
@@ -108,19 +107,14 @@ export function SessionCodeCard({
 
           <div className="rounded-2xl border border-accent-border bg-accent-soft/40 p-3">
             <p className="text-[10.5px] font-medium uppercase tracking-wide text-ink-faint">
-              Current check-in code
+              Check-in code (fixed)
             </p>
             <p className="mt-1 font-mono text-[30px] font-semibold tracking-[0.16em] text-accent">
               {checkCode}
             </p>
-            <Progress
-              value={(secondsLeft / 30) * 100}
-              tone={secondsLeft <= 5 ? "danger" : "accent"}
-              className="mt-1"
-            />
             <div className="mt-1 flex items-center justify-between gap-2">
               <span className="text-[10.5px] text-ink-faint">
-                Refreshes in {secondsLeft}s
+                Valid until the class ends
               </span>
               <Button
                 size="sm"
@@ -152,7 +146,7 @@ export function SessionCodeCard({
             )}
           </div>
           <p className="text-[10.5px] text-ink-faint">
-            Scan to join · enter the current code next
+            Scan to join · code fills in automatically
           </p>
         </div>
       </div>

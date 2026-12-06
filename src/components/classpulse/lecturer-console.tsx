@@ -324,7 +324,6 @@ export function LecturerConsole() {
         <SessionCodeCard
           session={session}
           code={host.code}
-          secondsLeft={host.secondsLeft}
           origin={origin}
           linkMode={host.linkMode}
           onRetry={host.reconnect}
@@ -379,8 +378,8 @@ export function LecturerConsole() {
           </h2>
           <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-ink-soft">
             Your device is the session authority. Students join with a room
-            code and a rotating 6-digit code; GPS, motion, and device evidence
-            are reviewed live before a check-in reaches the register.
+            code and a fixed 6-digit check-in code; GPS, motion, and device
+            evidence are reviewed live before a check-in reaches the register.
           </p>
         </div>
         <Badge variant="accent">

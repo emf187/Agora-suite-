@@ -4,10 +4,7 @@ import React from "react";
 import type { DataConnection, Peer as PeerInstance } from "peerjs";
 import {
   CODE_DIGITS,
-  CODE_STEP_MS,
   appendLedger,
-  codeForStep,
-  currentStep,
   getCurrentFix,
   getDeviceId,
   guestRoster,
@@ -18,7 +15,7 @@ import {
   normalizeCheckCode,
   normalizeRoomCode,
   peerIdForRoom,
-  secondsLeftInStep,
+  sessionCode,
   shortId,
   verifyCode,
   type GeoEvidence,
@@ -72,6 +69,36 @@ function isLiveMessage(data: unknown): data is LiveMessage {
   );
 }
 
+/**
+ * ICE servers for the peer link. STUN discovers a public address; TURN relays
+ * the connection when both devices sit behind strict NAT or a campus firewall.
+ * The PeerJS defaults plus Metered's public relay give the browser two paths.
+ */
+const PEER_CONFIG = {
+  iceServers: [
+    {
+      urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"],
+    },
+    {
+      urls: [
+        "turn:eu-0.turn.peerjs.com:3478",
+        "turn:us-0.turn.peerjs.com:3478",
+      ],
+      username: "peerjs",
+      credential: "peerjsp",
+    },
+    {
+      urls: [
+        "turn:openrelay.metered.ca:80",
+        "turn:openrelay.metered.ca:443",
+        "turn:openrelay.metered.ca:443?transport=tcp",
+      ],
+      username: "openrelayproject",
+      credential: "openrelayproject",
+    },
+  ],
+} satisfies RTCConfiguration;
+
 class HostTransport {
   private channel: BroadcastChannel | null = null;
   private peer: PeerInstance | null = null;
@@ -101,7 +128,10 @@ class HostTransport {
     if (this.closed) return;
     try {
       const { default: Peer } = await import("peerjs");
-      const peer = new Peer(peerIdForRoom(this.room), { debug: 0 });
+      const peer = new Peer(peerIdForRoom(this.room), {
+        debug: 0,
+        config: PEER_CONFIG,
+      });
       this.peer = peer;
       peer.on("open", () => {
         if (this.closed) return;
@@ -239,7 +269,7 @@ class GuestTransport {
     if (this.closed) return;
     try {
       const { default: Peer } = await import("peerjs");
-      const peer = new Peer({ debug: 0 });
+      const peer = new Peer({ debug: 0, config: PEER_CONFIG });
       this.peer = peer;
       peer.on("open", () => {
         if (this.closed) return;
@@ -380,9 +410,6 @@ export function useClassPulseHost() {
   const [status, setStatus] = React.useState<HostStatus>("idle");
   const [linkMode, setLinkMode] = React.useState<LinkMode>("connecting");
   const [code, setCode] = React.useState("");
-  const [secondsLeft, setSecondsLeft] = React.useState(
-    Math.ceil(CODE_STEP_MS / 1000),
-  );
   const [ledger, setLedger] = React.useState<LedgerEntry[]>([]);
   const [ledgerRootState, setLedgerRootState] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
@@ -391,7 +418,6 @@ export function useClassPulseHost() {
   const studentsRef = React.useRef<LiveStudent[]>([]);
   const ledgerRef = React.useRef<LedgerEntry[]>([]);
   const secretRef = React.useRef("");
-  const codeStepRef = React.useRef(-1);
   const transportRef = React.useRef<HostTransport | null>(null);
   const processedRef = React.useRef<Set<string>>(new Set());
   const onVerifiedRef = React.useRef<HostStartOptions["onVerified"]>(undefined);
@@ -432,10 +458,9 @@ export function useClassPulseHost() {
     const s = sessionRef.current;
     const secret = secretRef.current;
     if (!s || !secret) return;
-    const step = currentStep();
-    codeStepRef.current = step;
-    setCode(await codeForStep(secret, s.id, step));
-    setSecondsLeft(secondsLeftInStep());
+    // The code stays the same for the whole class. A student who reads it at
+    // the start can still check in later, and a scanned link never expires.
+    setCode(await sessionCode(secret, s.id));
   }, []);
 
   const commitStudents = React.useCallback((next: LiveStudent[]) => {
@@ -479,13 +504,13 @@ export function useClassPulseHost() {
           });
           return;
         }
+        // The room code is the session address; the check-in code is verified
+        // at check-in. A scanned link must always be able to join, even if the
+        // student types the code much later.
         const codeOk =
           msg.code.length === CODE_DIGITS
             ? await verifyCode(secretRef.current, s.id, msg.code)
             : false;
-        // The room code is the session address; the rotating code is required
-        // at check-in. Do not reject a join because a QR code or link was
-        // scanned after the code rotated — that stranded students at the door.
 
         const existing = studentsRef.current.find((st) => st.id === msg.identity.id);
         const deviceReused = studentsRef.current.find(
@@ -600,7 +625,7 @@ export function useClassPulseHost() {
             id: messageId(),
             at: now,
             target: msg.deviceId,
-            message: "That check-in code has expired. Use the current code.",
+            message: "That check-in code is not correct. Use the code on the host screen.",
             reason: "code",
           });
           return;
@@ -746,7 +771,6 @@ export function useClassPulseHost() {
       studentsRef.current = [];
       ledgerRef.current = [];
       processedRef.current = new Set();
-      codeStepRef.current = -1;
       onVerifiedRef.current = options.onVerified;
       onCloseRef.current = options.onClose;
 
@@ -782,15 +806,8 @@ export function useClassPulseHost() {
         setLinkMode,
       );
       setStatus("live");
-      setSecondsLeft(secondsLeftInStep());
 
       clearTimers();
-      timersRef.current.push(
-        window.setInterval(() => {
-          setSecondsLeft(secondsLeftInStep());
-          if (currentStep() !== codeStepRef.current) void refreshCode();
-        }, 1000),
-      );
       return true;
     },
     [append, clearTimers, handleMessage, refreshCode],
@@ -934,7 +951,6 @@ export function useClassPulseHost() {
     status,
     linkMode,
     code,
-    secondsLeft,
     ledger,
     ledgerRoot: ledgerRootState,
     error,
@@ -1090,8 +1106,8 @@ export function useClassPulseGuest() {
         setError("Enter the 6-character room code from the lecturer.");
         return false;
       }
-      // The room code connects you. The rotating code is optional here and is
-      // checked again at check-in, so a scanned link never expires.
+      // The room code connects you. The check-in code is optional here and is
+      // verified at check-in; the code stays fixed for the whole class.
 
       transportRef.current?.close();
       transportRef.current = null;
