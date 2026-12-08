@@ -84,7 +84,7 @@ export function DocumentPreview({
             <span className="truncate">{title}</span>
           </DialogTitle>
           <DialogDescription className="mt-0.5">
-            {subtitle ?? (fileId && fileName ? `${fileName} · uploaded in this demo` : "Document preview · demo")}
+            {subtitle ?? (fileId && fileName ? `${fileName} · uploaded in this workspace` : "Document preview")}
           </DialogDescription>
         </DialogHeader>
 
@@ -125,7 +125,7 @@ export function DocumentPreview({
               </div>
             ) : null}
             <p className="mt-2 text-[11px] text-ink-faint">
-              Demo preview of the seeded document content.
+              Preview of the document content.
             </p>
           </div>
         ) : null}
@@ -152,7 +152,7 @@ export function DocumentPreview({
             <p className="text-[13.5px] font-medium text-ink">File not found on this device</p>
             <p className="max-w-sm text-[12.5px] leading-relaxed text-ink-faint">
               Uploaded files live in your browser storage. If this file was uploaded before you
-              cleared site data or reset the demo, re-upload it to preview again.
+              cleared site data or reset the workspace, re-upload it to preview again.
             </p>
           </div>
         ) : null}

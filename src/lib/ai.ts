@@ -49,7 +49,7 @@ export const PROVIDERS: Record<
       "google/gemma-4-26b-a4b-it:free",
     ].filter((m, i, arr) => m && arr.indexOf(m) === i),
     keyUrl: "https://openrouter.ai/keys",
-    keyNote: "Uses the built-in demo key unless you save your own. Free models at openrouter.ai are often rate-limited.",
+    keyNote: "Uses the built-in key unless you save your own. Free models at openrouter.ai are often rate-limited.",
   },
   groq: {
     label: "Groq (free tier)",
@@ -157,7 +157,7 @@ export async function aiChat(turns: ChatTurn[], config: AIConfig): Promise<strin
       "Content-Type": "application/json",
       Authorization: `Bearer ${apiKey}`,
       // OpenRouter app attribution for the free tier
-      ...(config.provider === "openrouter" ? { "X-Title": "Agora Demo" } : {}),
+      ...(config.provider === "openrouter" ? { "X-Title": "Agora" } : {}),
     },
     body: JSON.stringify({
       model: config.model,

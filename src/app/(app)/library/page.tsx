@@ -259,7 +259,7 @@ function LibraryView() {
             <p className="mt-2 px-1 text-[11px] leading-relaxed text-ink-faint">
               <Sparkles className="mr-1 inline size-3" />
               Connect a free AI key via the ⚙ icon (OpenRouter or Groq). Keys are stored only on this
-              device. Without a key, answers come from the demo knowledge base.
+              device. Without a key, answers come from the built-in knowledge base.
             </p>
           </div>
         </div>

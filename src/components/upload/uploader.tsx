@@ -49,11 +49,11 @@ export function Uploader({
     const isPdf =
       f.type === "application/pdf" || f.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      toast.error("Only PDF files are supported in this demo.");
+      toast.error("Only PDF files are supported.");
       return;
     }
     if (f.size > MAX_BYTES) {
-      toast.error("File is larger than 8 MB — try a smaller file for the demo.");
+      toast.error("File is larger than 8 MB — try a smaller file.");
       return;
     }
     setFile(f);
@@ -216,7 +216,7 @@ export function Uploader({
 
           <p className="text-[10.5px] leading-relaxed text-ink-faint">
             The file stays in your browser (IndexedDB) — nothing is sent to a server. Clearing site
-            data or resetting the demo removes it.
+            data or resetting the workspace removes it.
           </p>
         </div>
       )}

@@ -83,7 +83,7 @@ function CourseCourse({ courseId }: { courseId: string }) {
       <EmptyState
         icon={BookMarked}
         title="Course not found"
-        description="This course code is not in the demo catalogue. Open My Courses for the real list."
+        description="This course code is not in the course catalogue. Open My Courses for the real list."
         action={
           <Link
             href="/courses"
@@ -414,8 +414,8 @@ function CourseCourse({ courseId }: { courseId: string }) {
           title={previewOf.title}
           subtitle={
             previewOf.fileId
-              ? `${previewOf.fileName ?? "PDF"} · uploaded in this demo`
-              : `${previewOf.category} · demo document`
+              ? `${previewOf.fileName ?? "PDF"} · uploaded in this workspace`
+              : `${previewOf.category} · course document`
           }
           material={previewOf.previewPages ? previewOf : undefined}
           fileId={previewOf.fileId}

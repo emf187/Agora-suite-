@@ -64,7 +64,7 @@ function TimetableView() {
     <div>
       <PageHeading
         title="Timetable"
-        description="Your weekly class schedule. Add, move or remove classes — customisation is part of the demo and is saved on this device."
+        description="Your weekly class schedule. Add, move or remove classes — everything is saved on this device."
         actions={
           <Button onClick={() => setEditor({ mode: "create" })}>
             <Plus className="size-4" /> Add class
@@ -228,7 +228,7 @@ function SlotEditorDialog({
           <DialogTitle>{isEdit ? "Edit class" : "Add a class"}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Update the day, time or venue — saved to your demo timetable."
+              ? "Update the day, time or venue — saved to your timetable."
               : "Pick the course, day, time and venue for the new class."}
           </DialogDescription>
         </DialogHeader>

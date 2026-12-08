@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s · Agora",
   },
   description:
-    "Agora brings your courses, materials, questions and department together in one place. Interactive demo with fictional sample data.",
+    "Agora brings your courses, materials, questions and department together in one place — one organised academic environment for every campus.",
   manifest: "/manifest.webmanifest",
   applicationName: "Agora",
   appleWebApp: {

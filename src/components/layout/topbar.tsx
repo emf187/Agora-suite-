@@ -16,7 +16,7 @@ import { useAgora, isForViewer } from "@/lib/store";
 import { PERSONA_META, NAV_CONFIG } from "@/lib/nav";
 import type { Persona } from "@/lib/seed";
 import { cn, timeAgo } from "@/lib/utils";
-import { Avatar, Badge, Button } from "@/components/ui/core";
+import { Avatar, Button } from "@/components/ui/core";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import {
   Dialog,
@@ -88,10 +88,6 @@ export function Topbar({
       </p>
 
       <div className="flex flex-1 items-center justify-end gap-1.5">
-        <Badge variant="warn" className="hidden sm:inline-flex" title="This is a demo environment">
-          Demo build
-        </Badge>
-
         <ThemeToggle />
 
         {/* Notifications */}
@@ -182,7 +178,7 @@ export function Topbar({
             </button>
           </DropdownTrigger>
           <DropdownContent className="min-w-64">
-            <DropdownLabel>Switch demo role</DropdownLabel>
+            <DropdownLabel>Switch role</DropdownLabel>
             {(Object.keys(PERSONA_META) as Persona[]).map((p) => {
               const meta = PERSONA_META[p];
               const me = state.persona === p;
@@ -201,7 +197,7 @@ export function Topbar({
             <DropdownSeparator />
             <DropdownItem onSelect={() => setResetOpen(true)}>
               <RotateCcw className="text-danger" />
-              <span className="text-danger">Reset demo data</span>
+              <span className="text-danger">Reset workspace data</span>
             </DropdownItem>
             <DropdownItem asChild>
               <Link href="/login">
@@ -212,7 +208,7 @@ export function Topbar({
             <DropdownItem asChild>
               <Link href="/">
                 <CalendarDays className="size-4" />
-                <span>Back to demo start</span>
+                <span>Back to home</span>
               </Link>
             </DropdownItem>
           </DropdownContent>
@@ -222,10 +218,10 @@ export function Topbar({
       <Dialog open={resetOpen} onOpenChange={setResetOpen}>
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Reset demo data?</DialogTitle>
+            <DialogTitle>Reset workspace data?</DialogTitle>
             <DialogDescription>
-              Every change you made in the demo — assignments, posts, votes, attendance — will be
-              restored to the original sample data.
+              Every change you made — assignments, posts, votes, attendance — will be restored to
+              the original data.
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -233,7 +229,7 @@ export function Topbar({
               Cancel
             </Button>
             <Button variant="danger" onClick={handleReset}>
-              Reset demo data
+              Reset workspace data
             </Button>
           </DialogFooter>
         </DialogContent>

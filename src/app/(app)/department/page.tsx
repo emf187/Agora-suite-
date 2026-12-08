@@ -122,7 +122,7 @@ function DepartmentView() {
                   <td className="px-3 py-3 text-center tabular-nums text-ink-soft">{c.credits}</td>
                   <td className="px-3 py-3 text-center tabular-nums text-ink-soft">
                     {c.enrolledCount}
-                    <span className="block text-[11px] text-ink-faint">{roster} demo cohort</span>
+                    <span className="block text-[11px] text-ink-faint">{roster} in cohort</span>
                   </td>
                   <td className="px-3 py-3">
                     {lastPct !== null ? (
@@ -158,8 +158,8 @@ function DepartmentView() {
           </table>
         </div>
         <p className="border-t border-line px-5 py-3 text-[11.5px] leading-relaxed text-ink-faint">
-          Last-register percentages come from the simulated cohort inside this demo. Class size is
-          the full department intake for that course.
+          Last-register percentages come from the current cohort. Class size is the full department
+          intake for that course.
         </p>
       </Card>
 

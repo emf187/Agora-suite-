@@ -254,7 +254,7 @@ function Composer({
 
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-[11.5px] text-ink-faint">
-          Demo note: notifications are simulated inside the app — nothing is emailed or pushed.
+          Notifications appear inside the app only — nothing is emailed or pushed.
         </p>
         <Button
           onClick={() => {

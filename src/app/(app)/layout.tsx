@@ -74,8 +74,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </main>
             <footer className="mx-auto w-full max-w-6xl px-4 pb-8 pt-2 sm:px-6 lg:px-8">
               <p className="text-[11.5px] leading-relaxed text-ink-faint">
-                Agora demo · fictional data for the University of Maritime Studies · no real
-                institutional connections.
+                Agora · one organised workspace for every course, role and campus.
               </p>
             </footer>
           </div>

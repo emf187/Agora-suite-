@@ -63,14 +63,14 @@ function CoursesView() {
             sub={
               records.length
                 ? `Across ${cg.credits} earned credits · 5-point scale`
-                : "No academic record for this demo persona yet"
+                : "No academic record yet"
             }
           />
           <StatCard
             icon={Landmark}
             label="Last completed semester"
             value={records.length ? fmt2(last.gpa) : "—"}
-            sub={records.length ? "2025/2026 · First semester GPA" : "Switch to the student persona to view a record"}
+            sub={records.length ? "2025/2026 · First semester GPA" : "Switch to a student account to view a record"}
           />
         </div>
       ) : null}

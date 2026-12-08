@@ -72,7 +72,7 @@ function QuestionsView() {
             className="border-0 bg-sunken/40"
             icon={HelpCircle}
             title="A staff workspace"
-            description="Switch to a lecturer persona from the profile menu to see how questions are triaged, drafted with AI, and resolved."
+            description="Switch to a lecturer role from the profile menu to see how questions are triaged, drafted with AI, and resolved."
           />
         </Card>
       </div>
@@ -140,8 +140,8 @@ function QuestionsView() {
       )}
 
       <p className="mt-5 text-[11.5px] leading-relaxed text-ink-faint">
-        Demo note: the offline knowledge base drafts answers deterministically from seeded course
-        materials; the AI option uses OpenRouter and needs a working key. Answers marked{" "}
+        Note: the offline knowledge base drafts answers from your course materials; the AI option
+        uses OpenRouter and needs a working key. Answers marked{" "}
         <span className="font-medium text-ink-soft">verified</span> carry your name as the lecturer
         of record.
       </p>

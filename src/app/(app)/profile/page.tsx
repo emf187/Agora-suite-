@@ -68,7 +68,7 @@ function ProfileView() {
   const handleReset = () => {
     resetDemo();
     void clearAllFiles();
-    toast.success("Demo data reset — uploaded files cleared too");
+    toast.success("Workspace reset — uploaded files cleared too");
   };
 
   const handleClearKey = () => {
@@ -77,7 +77,7 @@ function ProfileView() {
     setConfig(def);
     toast.success(
       def.provider === "openrouter"
-        ? "Your saved key was removed — the built-in demo key is active again"
+        ? "Your saved key was removed — the built-in key is active again"
         : "AI key removed — AI is offline in this build",
     );
   };
@@ -86,7 +86,7 @@ function ProfileView() {
     <div>
       <PageHeading
         title="Profile"
-        description="Your demo identity, academic record and AI assistant settings. Everything here is fictional demo data."
+        description="Your identity, academic record and AI assistant settings — saved on this device."
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -129,16 +129,16 @@ function ProfileView() {
 
           <p className="mt-4 rounded-lg border border-warn-ink/20 bg-warn-soft px-3 py-2 text-[11.5px] leading-relaxed text-warn-ink">
             {persona === "myself" || persona === "myself_lecturer"
-              ? `Your demo space is saved on this device under access code ${state.accessCode ?? "—"} — enter it on the login page to sign back in. Clearing browser data erases it.`
-              : "Demo profile — fictional person, fictional record. Resetting the demo restores the seed data and clears anything you have added."}
+              ? `Your space is saved on this device under access code ${state.accessCode ?? "—"} — enter it on the login page to sign back in. Clearing browser data erases it.`
+              : "Sample profile — sample academic record. Resetting the workspace restores the original data and clears anything you have added."}
           </p>
         </Card>
 
-        {/* Demo actions */}
+        {/* Workspace actions */}
         <Card className="p-5">
-          <h2 className="text-[15px] font-semibold text-ink">Demo controls</h2>
+          <h2 className="text-[15px] font-semibold text-ink">Workspace controls</h2>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-faint">
-            Rolls every course, group chat, upload and setting back to the showroom state.
+            Restores every course, group chat, upload and setting to its starting state.
           </p>
           <div className="mt-3 space-y-2">
             {persona === "myself" || persona === "myself_lecturer" ? (
@@ -151,7 +151,7 @@ function ProfileView() {
               </Button>
             ) : null}
             <Button variant="secondary" className="w-full" onClick={handleReset}>
-              <RotateCcw className="size-3.5" /> Reset demo data
+              <RotateCcw className="size-3.5" /> Reset workspace data
             </Button>
             <Button
               variant="ghost"
@@ -175,8 +175,8 @@ function ProfileView() {
             <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
               {viewer.title ? `${viewer.title} ` : ""}
               {viewer.name} — Department of Marine Engineering, University of Maritime Studies.
-              Course materials, group answers and attendance sessions you create in the demo are
-              listed under your staff tools.
+              Course materials, group answers and attendance sessions you create are listed under
+              your staff tools.
             </p>
           </Card>
         )}
@@ -185,9 +185,9 @@ function ProfileView() {
         <Card className="p-5 lg:col-span-2">
           <h2 className="text-[15px] font-semibold text-ink">AI study assistant</h2>
           <p className="mt-1 text-[12px] leading-relaxed text-ink-faint">
-            The assistant answers through the built-in OpenRouter demo key when present, drops to
-            offline mode (deterministic answers from the demo knowledge base) otherwise. Save your
-            own OpenRouter or Groq key to use it instead — it stays on this device.
+            The assistant answers through the built-in OpenRouter key when present, drops to
+            offline mode (deterministic answers from the built-in knowledge base) otherwise. Save
+            your own OpenRouter or Groq key to use it instead — it stays on this device.
           </p>
           {configLoaded ? (
             <div className="mt-3">

@@ -71,7 +71,7 @@ export default function LandingPage() {
     setPersona(p);
     skipOnboarding();
     toast(`Viewing Agora as ${PERSONA_META[p].label}`, {
-      description: "Sample data · University of Maritime Studies (fictional)",
+      description: "University of Maritime Studies · Marine Engineering",
     });
     router.push("/dashboard");
   };
@@ -85,7 +85,7 @@ export default function LandingPage() {
       <div className="w-full max-w-3xl">
         <div className="flex items-center justify-between">
           <Wordmark link={false} />
-          <Badge variant="warn">Interactive demo · v0.1</Badge>
+          <Badge variant="neutral">Early access · v0.1</Badge>
         </div>
 
         {/* Hero */}
@@ -109,7 +109,7 @@ export default function LandingPage() {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span className="size-1.5 rounded-full bg-success" />
-              Fictional sample data
+              Phone, tablet and laptop
             </span>
           </div>
         </section>
@@ -192,7 +192,7 @@ export default function LandingPage() {
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") enterAs(p);
                   }}
-                  aria-label={`Enter demo as ${meta.label}`}
+                  aria-label={`Enter as ${meta.label}`}
                 >
                   <div className="flex items-start gap-3">
                     <Avatar name={me?.name ?? "A"} id={meta.personId} size={38} />
@@ -214,10 +214,10 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* What the demo proves */}
+        {/* What Agora gives you */}
         <section className="mt-14">
           <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            What this demo demonstrates
+            What Agora gives you
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {PILLARS.map((pillar) => (
@@ -237,7 +237,7 @@ export default function LandingPage() {
               <p className="text-[13.5px] font-semibold text-ink">A wider ecosystem is coming</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">
                 Marketplace · Airtime &amp; data · Student housing · Campus news · E-library ·
-                School portal integration. Inside the demo, these are marked{" "}
+                School portal integration. These are marked{" "}
                 <Badge variant="outline" className="mx-0.5 align-middle">Coming soon</Badge>{" "}
                 and never pretend to be live services.
               </p>

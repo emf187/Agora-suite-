@@ -54,7 +54,7 @@ function LecturersView() {
             className="border-0 bg-sunken/40"
             icon={School}
             title="No lecturers on record"
-            description="A demo without staff is a documentary without people — switch personas or reset the demo."
+            description="Switch roles or reset the workspace to restore the sample staff roster."
           />
         </Card>
       ) : (

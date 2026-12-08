@@ -111,7 +111,7 @@ export function HodDashboard() {
 
       {/* Stat tiles */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat icon={Users} label="Students in the demo cohort" value={stats.students} href="/department" />
+        <Stat icon={Users} label="Students in the cohort" value={stats.students} href="/department" />
         <Stat icon={School} label="Teaching staff" value={stats.lecturers} href="/lecturers" />
         <Stat icon={BookOpen} label="Courses of study" value={stats.courses} href="/department" />
         <Stat

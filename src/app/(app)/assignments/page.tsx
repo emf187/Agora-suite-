@@ -241,7 +241,7 @@ function AssignmentsView() {
                         })}
                         {roster.length === 0 ? (
                           <p className="text-[12px] text-ink-faint">
-                            {c?.code} has no enrolled students in this demo yet.
+                            {c?.code} has no enrolled students yet.
                           </p>
                         ) : null}
                       </div>
@@ -350,7 +350,7 @@ function PublishForm({
       {err ? <p className="mt-2 text-[12px] font-medium text-danger">{err}</p> : null}
       <div className="mt-4 flex items-center justify-between gap-3">
         <p className="text-[11.5px] text-ink-faint">
-          Demo note: publishing notifies the demo roster instantly — nothing is emailed.
+          Note: publishing notifies the course roster instantly — nothing is emailed.
         </p>
         <Button type="submit">
           <Plus className="size-4" /> Publish

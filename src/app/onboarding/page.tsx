@@ -225,7 +225,7 @@ export default function OnboardingPage() {
   const skip = () => {
     skipOnboarding();
     toast("Exploring with the sample students", {
-      description: "Sample data · University of Maritime Studies (fictional)",
+      description: "University of Maritime Studies · Marine Engineering",
     });
     router.push(nextHref());
   };
@@ -238,7 +238,7 @@ export default function OnboardingPage() {
         </div>
 
         <h1 className="mt-10 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-[28px]">
-          Who are you in this demo?
+          Who are you?
         </h1>
 
         {roleChosen ? <div className="mt-2" /> : null}
@@ -332,7 +332,7 @@ export default function OnboardingPage() {
             ) : null}
 
             <Button variant="ghost" onClick={skip} className="mt-5 w-full sm:w-auto">
-              Explore sample students instead
+              Skip setup and explore
             </Button>
           </>
         ) : null}
@@ -513,7 +513,7 @@ export default function OnboardingPage() {
                   </p>
                 </div>
                 <p className="mt-1 text-[11.5px] text-ink-faint">
-                  Marine Engineering · 2026/2027 First Semester · session dates are simulated.
+                  Marine Engineering · 2026/2027 First Semester.
                 </p>
                 <div className="mt-3 grid grid-cols-1 gap-2">
                   {courses.map((c: Course) => {
@@ -581,7 +581,7 @@ export default function OnboardingPage() {
 
                 <div className="mt-4 rounded-3xl border border-line bg-sunken p-4 text-center">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-                    Demo access code
+                    Access code
                   </p>
                   {accessCode ? (
                     <>
@@ -647,7 +647,7 @@ export default function OnboardingPage() {
         <EmptyState
           className="mt-10 border-0"
           title="Also available after setup"
-          description="Sample students, lecturers and the HOD stay one click away in the profile menu — switch freely."
+          description="Student, lecturer and HOD workspaces stay one click away in the profile menu — switch freely."
           icon={Users}
         />
       </div>

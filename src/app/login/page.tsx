@@ -136,7 +136,7 @@ export default function LoginPage() {
     setPersona(isLecturer ? "myself_lecturer" : "myself");
     skipOnboarding();
     toast.success(`Signed in as ${label}`, {
-      description: why ?? "Demo session · use the profile menu to switch roles",
+      description: why ?? "Session ready · use the profile menu to switch roles",
     });
     router.replace(nextHref());
   };
@@ -182,10 +182,10 @@ export default function LoginPage() {
         return;
       }
       // Any other status → fall through to demo.
-      await enterDemo("API unavailable — using the offline demo session");
+      await enterDemo("API unavailable — continuing offline");
     } catch {
       // No backend running → demo session so the browser flow still works.
-      await enterDemo("Offline demo session");
+      await enterDemo("Offline session");
     } finally {
       setBusy(false);
     }
@@ -437,7 +437,7 @@ export default function LoginPage() {
                   </Button>
 
                   <div className="mt-3 rounded-xl bg-sunken px-3 py-2 text-[11px] leading-relaxed text-ink-faint">
-                    Demo accounts · password{" "}
+                    Sample accounts · password{" "}
                     <span className="font-mono text-ink-soft">AgoraDemo123!</span>
                     <br />
                     Lecturer <span className="font-mono text-ink-soft">STF-CS-001</span> · Student{" "}

@@ -55,9 +55,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="shrink-0 border-t border-line p-3">
         <div className="rounded-lg bg-sunken px-3 py-2.5">
-          <p className="text-[11px] font-semibold text-ink">Interactive demo</p>
+          <p className="text-[11px] font-semibold text-ink">University of Maritime Studies</p>
           <p className="mt-0.5 text-[11px] leading-relaxed text-ink-faint">
-            Sample data from the fictional University of Maritime Studies.
+            Marine Engineering · 2026/2027 session
           </p>
         </div>
       </div>

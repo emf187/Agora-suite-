@@ -81,7 +81,7 @@ export function GroupChat({
         setHint(
           match
             ? `${match.entry.answer}\n\n(from ${match.entry.sourceTitle})`
-            : "No confident match in the demo knowledge base. Post the question to the group — your lecturer or coursemates will respond.",
+            : "No confident match in the knowledge base. Post the question to the group — your lecturer or coursemates will respond.",
         );
       }
     } catch (err) {
@@ -180,7 +180,7 @@ export function GroupChat({
         {hint !== null && !hintBusy ? (
           <div className="mb-2 rounded-lg border border-accent-border bg-accent-soft/50 p-3">
             <p className="mb-1 text-[10.5px] font-semibold uppercase tracking-wide text-accent">
-              AI first attempt (demo — always double-check)
+              AI first attempt (always double-check)
             </p>
             <p className="whitespace-pre-wrap text-[12.5px] leading-relaxed text-ink">{hint}</p>
             <div className="mt-2 flex gap-2">
@@ -226,7 +226,7 @@ export function GroupChat({
           <span className="text-[10.5px] text-ink-faint">
             {aiReady(loadAIConfig())
               ? "AI connected"
-              : "Demo group · offline AI mode"}
+              : "Study group · offline AI mode"}
           </span>
         </div>
       </div>

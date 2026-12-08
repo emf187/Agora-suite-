@@ -205,7 +205,7 @@ export function LecturerDashboard() {
           <EmptyState
             className="border-0 bg-sunken/40"
             title="No courses assigned yet"
-            description="Switch to a sample lecturer persona from the profile menu to explore the full lecturer suite, or update your assigned courses in Profile."
+            description="Switch to a lecturer role from the profile menu to explore the full lecturer suite, or update your assigned courses in Profile."
           />
         </Card>
       ) : (

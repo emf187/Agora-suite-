@@ -92,7 +92,7 @@ export function AIAssistant({
           role: "assistant",
           content: hit
             ? "Here's what your materials say:"
-            : "The built-in AI key isn't available in this build, so I'm answering from the demo knowledge base — here's the closest entry I can find:",
+            : "The built-in AI key isn't available in this build, so I'm answering from the built-in knowledge base — here's the closest entry I can find:",
           hit: hit ?? undefined,
         },
       ]);
@@ -138,7 +138,7 @@ export function AIAssistant({
           {subtitle ? <p className="truncate text-[11px] text-ink-faint">{subtitle}</p> : null}
         </div>
         <Badge variant={ready ? "success" : "warn"}>
-          {ready ? (usingBuiltinKey(config) ? "AI · demo key" : "AI connected") : "Offline mode"}
+          {ready ? (usingBuiltinKey(config) ? "AI · built-in key" : "AI connected") : "Offline mode"}
         </Badge>
         <button
           onClick={() => setShowSettings((v) => !v)}
@@ -248,11 +248,11 @@ export function AIAssistant({
         </div>
         {!ready ? (
           <p className="mt-1.5 px-0.5 text-[10.5px] leading-relaxed text-ink-faint">
-            Offline tutor mode — answers come only from your demo materials. Attach a free API key (⚙) for full AI.
+            Offline tutor mode — answers come only from your course materials. Attach a free API key (⚙) for full AI.
           </p>
         ) : usingBuiltinKey(config) ? (
           <p className="mt-1.5 px-0.5 text-[10.5px] text-ink-faint">
-            Running on the built-in demo key (OpenRouter). You can swap in your own key under ⚙.
+            Running on the built-in key (OpenRouter). You can swap in your own key under ⚙.
           </p>
         ) : (
           <p className="mt-1.5 px-0.5 text-[10.5px] text-ink-faint">
@@ -332,14 +332,14 @@ export function AIConfigWidget({
             onChange={(e) => setDraft({ ...draft, apiKey: e.target.value })}
             placeholder={
               draft.provider === "openrouter" && builtinHere && !draft.apiKey
-                ? "Built-in demo key is used — paste another to override"
+                ? "Built-in key is used — paste another to override"
                 : "sk-or-… / gsk_…"
             }
             autoComplete="off"
           />
           <p className="mt-1 text-[10.5px] leading-relaxed text-ink-faint">
             {draft.provider === "openrouter" && builtinHere && !draft.apiKey
-              ? "No key yet — the demo's built-in OpenRouter key is active. Your own key replaces it."
+              ? "No key yet — the built-in OpenRouter key is active. Your own key replaces it."
               : PROVIDERS[(draft.provider === "none" ? "openrouter" : draft.provider) as "openrouter" | "groq"]?.keyNote}{" "}
             The key never leaves this device except to the provider you chose.
           </p>

@@ -45,7 +45,7 @@ function MeetingsView() {
             className="border-0 bg-sunken/40"
             icon={Users}
             title="A staff workspace"
-            description="Switch to a lecturer persona from the profile menu to manage meeting requests as staff do."
+            description="Switch to a lecturer role from the profile menu to manage meeting requests as staff do."
           />
         </Card>
       </div>
