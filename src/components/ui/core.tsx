@@ -14,7 +14,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          "bg-accent text-white shadow-sm hover:bg-accent-hover focus-visible:outline-accent",
+          "bg-accent text-[color:var(--on-accent)] shadow-sm hover:bg-accent-hover focus-visible:outline-accent",
         secondary:
           "bg-surface text-ink border border-line-strong hover:bg-sunken disabled:bg-surface",
         ghost: "text-ink-soft hover:bg-sunken hover:text-ink",
@@ -84,9 +84,9 @@ export function Card({
   return (
     <div
       className={cn(
-        "bg-surface rounded-3xl border border-line shadow-[0_1px_2px_rgb(22_33_26/0.04)]",
+        "bg-surface rounded-[22px] border border-line shadow-[0_1px_2px_rgb(32_30_26/0.04)]",
         interactive &&
-          "cursor-pointer transition-colors hover:border-line-strong hover:shadow-[0_8px_24px_rgb(22_33_26/0.08)]",
+          "cursor-pointer transition-colors hover:border-line-strong hover:shadow-[0_12px_32px_-16px_rgb(32_30_26/0.18)]",
         className,
       )}
       {...props}
@@ -266,7 +266,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-3xl border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed border-line-strong bg-surface px-6 py-10 text-center",
         className,
       )}
     >

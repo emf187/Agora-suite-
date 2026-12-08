@@ -21,7 +21,7 @@ const OFFICE_APP =
 const OFFICE_STANDALONE = process.env.NEXT_PUBLIC_OFFICE_URL?.replace(/\/$/, "");
 
 const primaryLink =
-  "inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[13px] font-medium text-white transition-colors hover:bg-accent-hover";
+  "inline-flex h-9 items-center justify-center gap-2 rounded-xl bg-accent px-4 text-[13px] font-medium text-[color:var(--on-accent)] transition-colors hover:bg-accent-hover";
 const secondaryLink =
   "inline-flex h-9 items-center justify-center gap-2 rounded-xl border border-line-strong bg-surface px-4 text-[13px] font-medium text-ink transition-colors hover:bg-sunken";
 

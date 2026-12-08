@@ -532,7 +532,7 @@ export default function OnboardingPage() {
                         <span
                           className={cn(
                             "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-[5px] border",
-                            on ? "border-accent bg-accent text-white" : "border-line-strong bg-surface",
+                            on ? "border-accent bg-accent text-[color:var(--on-accent)]" : "border-line-strong bg-surface",
                           )}
                         >
                           {on ? <Check className="size-3.5" /> : null}

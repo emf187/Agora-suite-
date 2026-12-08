@@ -154,7 +154,7 @@ export function GroupChat({
                     className={cn(
                       "rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed",
                       mine
-                        ? "rounded-br-md bg-accent text-white"
+                        ? "rounded-br-md bg-accent text-[color:var(--on-accent)]"
                         : isLecturer
                           ? "rounded-bl-md border border-success/25 bg-success-soft text-ink"
                           : "rounded-bl-md border border-line bg-sunken/60 text-ink",

@@ -62,15 +62,21 @@ export default function LandingPage() {
       <div className="w-full max-w-3xl">
         <div className="flex items-center justify-between">
           <Wordmark link={false} />
+          <Link
+            href="/login"
+            className="inline-flex h-9 items-center justify-center rounded-xl border border-line-strong bg-surface px-3.5 text-[12.5px] font-medium text-ink-soft transition-colors hover:bg-sunken hover:text-ink"
+          >
+            Sign in
+          </Link>
         </div>
 
         {/* Hero */}
         <section className="mt-12 sm:mt-16">
-          <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink sm:text-4xl">
+          <h1 className="text-[32px] font-semibold leading-[1.08] tracking-[-0.03em] text-ink sm:text-[46px]">
             One organised place for your
             <br className="hidden sm:block" /> academic life.
           </h1>
-          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft">
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-[16px]">
             Agora brings courses, materials, questions, assignments and department announcements
             together — so everyone in a university can finally stop living inside group chats.
           </p>
@@ -100,7 +106,7 @@ export default function LandingPage() {
           <Card
             interactive
             onClick={continueAsMe}
-            className="group mt-3 border-accent-border bg-accent-soft/50 p-4"
+            className="group mt-3 border-line bg-accent-soft/60 p-4"
             role="button"
             tabIndex={0}
             onKeyDown={(e) => {
@@ -118,7 +124,7 @@ export default function LandingPage() {
                   size={38}
                 />
               ) : (
-                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-accent text-white">
+                <span className="flex size-[38px] shrink-0 items-center justify-center rounded-full bg-accent text-[color:var(--on-accent)]">
                   <Sparkles className="size-4.5" />
                 </span>
               )}

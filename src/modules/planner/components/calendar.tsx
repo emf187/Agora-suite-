@@ -140,7 +140,7 @@ export function MonthCalendar({
                 className={cn(
                   "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-0.5 text-[11px] font-medium tabular-nums",
                   isToday
-                    ? "bg-accent text-white"
+                    ? "bg-accent text-[color:var(--on-accent)]"
                     : isSelected
                       ? "text-accent"
                       : "text-ink-soft",

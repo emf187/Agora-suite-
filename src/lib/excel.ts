@@ -42,10 +42,10 @@ export function buildXmlSpreadsheet(
  xmlns:x="urn:schemas-microsoft-com:office:excel"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
  <Styles>
-  <Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#0F766E"/></Style>
+  <Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#26261F"/></Style>
   <Style ss:ID="header">
    <Font ss:Bold="1" ss:Color="#FFFFFF"/>
-   <Interior ss:Color="#0F766E" ss:Pattern="Solid"/>
+   <Interior ss:Color="#26261F" ss:Pattern="Solid"/>
   </Style>
  </Styles>
  <Worksheet ss:Name="${esc(safeSheet)}">

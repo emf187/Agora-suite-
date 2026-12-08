@@ -4,60 +4,77 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------ */
-/* Palette — "sage & violet"                                           */
-/* Soft sage canvas, white cards, violet accent, mint highlights.      */
-/* Raw variables flip in .dark; the @theme mapping below stays inline. */
+/* Palette — "paper & lavender"                                        */
+/* Warm white canvas with a faint lavender wash, white cards, ink      */
+/* actions, soft blue and clay tints. Raw variables flip in .dark;     */
+/* the @theme mapping below stays inline.                              */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #e5ece0;
+  --bg: #f7f5f0;
   --surface: #ffffff;
-  --sunken: #eef3ea;
-  --ink: #16211a;
-  --ink-soft: #47544c;
-  --ink-faint: #77857b;
-  --line: #e3eadf;
-  --line-strong: #cedac6;
+  --sunken: #f1eee8;
+  --ink: #242520;
+  --ink-soft: #53544d;
+  --ink-faint: #83827a;
+  --line: #ece7de;
+  --line-strong: #dcd5c8;
 
-  --accent: #7c5cf2;
-  --accent-hover: #6a49e0;
-  --accent-soft: #efeafe;
-  --accent-border: #d9cefb;
+  --accent: #26261f;
+  --accent-hover: #141410;
+  --accent-soft: #f2eee6;
+  --accent-border: #ded7ca;
+  --on-accent: #ffffff;
 
-  --mint: #3fbd7e;
-  --mint-soft: #e2f7ec;
+  --mint: #567c96;
+  --mint-soft: #edf2f6;
 
-  --success: #2f9e6e;
-  --success-soft: #e2f5ec;
-  --danger: #d1493c;
-  --danger-soft: #fbe9e6;
-  --warn-soft: #fbf1d8;
-  --warn-ink: #9a6b16;
+  --sky: #567c96;
+  --sky-soft: #edf2f6;
+  --clay: #b06f4a;
+  --clay-soft: #f8ece2;
+  --butter: #a97b32;
+  --butter-soft: #f7f0de;
+
+  --success: #567c96;
+  --success-soft: #edf2f6;
+  --danger: #b0463a;
+  --danger-soft: #f9eae6;
+  --warn-soft: #f7f0de;
+  --warn-ink: #8a6a1f;
 }
 
 .dark {
-  --bg: #0f1512;
-  --surface: #181f1b;
-  --sunken: #202823;
-  --ink: #eef2ec;
-  --ink-soft: #b7c2b9;
-  --ink-faint: #8b988f;
-  --line: #26302a;
-  --line-strong: #37453c;
+  --bg: #121211;
+  --surface: #191917;
+  --sunken: #1d1c19;
+  --ink: #f3f0e9;
+  --ink-soft: #c6c2b8;
+  --ink-faint: #918e84;
+  --line: #2b2a26;
+  --line-strong: #3d3b34;
 
-  --accent: #a68bff;
-  --accent-hover: #bda8ff;
-  --accent-soft: #241d3a;
-  --accent-border: #3a2f5c;
+  --accent: #e8e4da;
+  --accent-hover: #f7f4ec;
+  --accent-soft: #262520;
+  --accent-border: #3d3b34;
+  --on-accent: #171713;
 
-  --mint: #34d399;
-  --mint-soft: #11291f;
+  --mint: #93b8cf;
+  --mint-soft: #1a252c;
 
-  --success: #34d399;
-  --success-soft: #11291f;
-  --danger: #f0857a;
-  --danger-soft: #2c1815;
-  --warn-soft: #2a2314;
-  --warn-ink: #e4c877;
+  --sky: #93b8cf;
+  --sky-soft: #1a252c;
+  --clay: #d49a76;
+  --clay-soft: #2b211b;
+  --butter: #d5b371;
+  --butter-soft: #2a2417;
+
+  --success: #93b8cf;
+  --success-soft: #1a252c;
+  --danger: #ef8b7c;
+  --danger-soft: #311b17;
+  --warn-soft: #2a2417;
+  --warn-ink: #d5b371;
 }
 
 @theme inline {
@@ -81,6 +98,13 @@
   --color-mint: var(--mint);
   --color-mint-soft: var(--mint-soft);
 
+  --color-sky: var(--sky);
+  --color-sky-soft: var(--sky-soft);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-butter: var(--butter);
+  --color-butter-soft: var(--butter-soft);
+
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
@@ -101,7 +125,11 @@
 }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 620px at 4% -8%, rgba(128, 108, 176, 0.13), transparent 60%),
+    radial-gradient(900px 540px at 100% 0%, rgba(150, 132, 186, 0.08), transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01";
@@ -109,8 +137,21 @@ body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+.portal-sidebar {
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(136, 116, 182, 0.17), transparent 62%),
+    linear-gradient(180deg, #fbf9ff 0%, #f8f6f1 48%, #f7f4ee 100%);
+  border-color: color-mix(in oklab, var(--line) 80%, transparent);
+}
+
+.dark .portal-sidebar {
+  background:
+    radial-gradient(120% 40% at 0% 0%, rgba(126, 108, 166, 0.14), transparent 62%),
+    linear-gradient(180deg, #17161a 0%, #141311 48%, #121211 100%);
+}
+
 ::selection {
-  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  background: rgba(126, 108, 166, 0.20);
 }
 
 /* Focus visibility for keyboard users */

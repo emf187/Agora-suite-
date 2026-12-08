@@ -196,7 +196,7 @@ export default function LoginPage() {
     <main className="flex min-h-dvh flex-col items-center px-4 py-8 sm:py-14">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3">
-          <Badge variant="warn">Agora login</Badge>
+          <Badge variant="neutral">Agora login</Badge>
           <Link href="/" className="text-[12px] font-medium text-ink-soft hover:text-accent">
             Home
           </Link>
@@ -233,7 +233,7 @@ export default function LoginPage() {
 
         {mode === "space" ? (
           <>
-            <h1 className="mt-8 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+            <h1 className="mt-8 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
               Welcome back
             </h1>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
@@ -247,7 +247,7 @@ export default function LoginPage() {
                   onClick={() => openWithCode(activeProfile.code)}
                   className="flex w-full items-center gap-3 text-left"
                 >
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-sky-soft text-sky">
                     <UserRound className="size-4.5" />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -265,7 +265,7 @@ export default function LoginPage() {
 
             <Card className="mt-4 p-5">
               <div className="flex items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-md bg-accent-soft text-accent">
+                <span className="flex size-8 items-center justify-center rounded-lg bg-butter-soft text-butter">
                   <KeyRound className="size-4" />
                 </span>
                 <p className="text-[13.5px] font-semibold text-ink">Use your access code</p>
@@ -311,7 +311,7 @@ export default function LoginPage() {
                       key={p.code}
                       type="button"
                       onClick={() => openWithCode(p.code)}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-accent-border hover:bg-accent-soft/40"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-3.5 py-2.5 text-left transition-colors hover:border-line-strong hover:bg-sunken/60"
                     >
                       <span className="min-w-0">
                         <span className="block truncate text-[12.5px] font-medium text-ink">
@@ -340,7 +340,7 @@ export default function LoginPage() {
           <>
             {step === "choose" ? (
               <>
-                <h1 className="mt-8 text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+                <h1 className="mt-8 text-[30px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
                   Choose your account type
                 </h1>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
@@ -367,7 +367,7 @@ export default function LoginPage() {
                         <span
                           className={cn(
                             "flex size-9 shrink-0 items-center justify-center rounded-md",
-                            active ? "bg-accent text-white" : "bg-accent-soft text-accent",
+                            active ? "bg-accent text-[color:var(--on-accent)]" : "bg-accent-soft text-accent",
                           )}
                         >
                           <Icon className="size-4" />
@@ -398,7 +398,7 @@ export default function LoginPage() {
                 >
                   <ArrowLeft className="size-3.5" /> Change account type
                 </button>
-                <h1 className="mt-3 text-[24px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">
+                <h1 className="mt-3 text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-ink">
                   {label} sign-in
                 </h1>
                 <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">

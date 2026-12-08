@@ -68,11 +68,11 @@ export function StudentDashboard() {
   return (
     <div className="flex flex-col gap-5">
       {/* Welcome */}
-      <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+      <section className="rounded-[22px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(32_30_26/0.04)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-medium text-accent">{greeting(now)},</p>
-            <h1 className="mt-1 text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-ink-faint">{greeting(now)}</p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">
               {viewer.name.replace(/^(Dr\.|Engr\.|Prof\.)\s+/, "")}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-faint">
@@ -104,14 +104,19 @@ export function StudentDashboard() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* Today */}
         <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between px-5 pt-4">
-            <div>
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
-                Today {dow >= 1 && dow <= 5 ? `· ${["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dow]}` : ""}
-              </h2>
-              <p className="mt-0.5 text-[12px] text-ink-faint">
-                {formatDate(nowDate.toISOString(), { weekday: "long", day: "numeric", month: "long" })}
-              </p>
+          <div className="flex items-center justify-between px-5 pt-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-soft text-sky">
+                <CalendarClock className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
+                  Today {dow >= 1 && dow <= 5 ? `· ${["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][dow]}` : ""}
+                </h2>
+                <p className="mt-0.5 text-[12px] text-ink-faint">
+                  {formatDate(nowDate.toISOString(), { weekday: "long", day: "numeric", month: "long" })}
+                </p>
+              </div>
             </div>
             <Link href="/timetable" className="text-[12.5px] font-medium text-accent hover:underline">
               Full timetable
@@ -132,7 +137,10 @@ export function StudentDashboard() {
 
         {/* Deadlines */}
         <Card>
-          <div className="flex items-center justify-between px-5 pt-4">
+          <div className="flex items-center gap-3 px-5 pt-5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-clay-soft text-clay">
+              <ClipboardList className="size-4" />
+            </span>
             <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Upcoming deadlines</h2>
           </div>
           <div className="mt-3 divide-y divide-line border-t border-line">
@@ -180,11 +188,16 @@ export function StudentDashboard() {
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {/* My courses */}
         <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between px-5 pt-4">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">My courses</h2>
-            <Link href="/courses" className="text-[12.5px] font-medium text-accent hover:underline">
-              Open all
-            </Link>
+          <div className="flex items-center gap-3 px-5 pt-5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-butter-soft text-butter">
+              <GraduationCap className="size-4" />
+            </span>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em]">My courses</h2>
+              <Link href="/courses" className="text-[12.5px] font-medium text-accent hover:underline">
+                Open all
+              </Link>
+            </div>
           </div>
           <div className="mt-3 divide-y divide-line border-t border-line">
             {mine.map((c) => {
@@ -200,7 +213,7 @@ export function StudentDashboard() {
                   href={`/courses/${c.id}`}
                   className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-sunken/60"
                 >
-                  <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-md border border-accent-border bg-accent-soft text-[11px] font-bold text-accent">
+                  <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-xl border border-sky/20 bg-sky-soft text-[11px] font-bold text-sky">
                     {c.code.split(" ")[1]}
                   </span>
                   <span className="min-w-0 flex-1">
@@ -228,11 +241,16 @@ export function StudentDashboard() {
 
         {/* Group updates */}
         <Card>
-          <div className="flex items-center justify-between px-5 pt-4">
-            <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Group updates</h2>
-            <Link href="/messages" className="text-[12.5px] font-medium text-accent hover:underline">
-              Open messages
-            </Link>
+          <div className="flex items-center gap-3 px-5 pt-5">
+            <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-soft text-sky">
+              <MessagesSquare className="size-4" />
+            </span>
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Group updates</h2>
+              <Link href="/messages" className="text-[12.5px] font-medium text-accent hover:underline">
+                Open messages
+              </Link>
+            </div>
           </div>
           <div className="mt-3 divide-y divide-line border-t border-line">
             {groupUpdates.length === 0 ? (
@@ -254,7 +272,7 @@ export function StudentDashboard() {
                     <span
                       className={cn(
                         "mt-1.5 size-1.5 shrink-0 rounded-full",
-                        author?.role === "lecturer" || author?.role === "hod" ? "bg-success" : "bg-accent",
+                        author?.role === "lecturer" || author?.role === "hod" ? "bg-clay" : "bg-sky",
                       )}
                     />
                     <span className="min-w-0">
@@ -298,7 +316,7 @@ function QuickAction({
       className={cn(
         "inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border px-3 text-[12.5px] font-medium transition-colors",
         primary
-          ? "border-accent-border bg-accent-soft text-accent hover:bg-accent-border/40"
+          ? "border-transparent bg-accent text-[color:var(--on-accent)] hover:bg-accent-hover"
           : "border-line-strong bg-surface text-ink-soft hover:bg-sunken hover:text-ink",
         className,
       )}

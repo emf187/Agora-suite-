@@ -139,7 +139,7 @@ export function DocumentPreview({
               href={url}
               target="_blank"
               rel="noreferrer"
-              className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-medium text-white hover:bg-accent-hover"
+              className="mt-3 inline-flex h-9 items-center justify-center gap-2 rounded-lg bg-accent px-3.5 text-sm font-medium text-[color:var(--on-accent)] hover:bg-accent-hover"
             >
               Open in new tab <ExternalLink className="size-3.5" />
             </a>

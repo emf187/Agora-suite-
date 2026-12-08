@@ -8,7 +8,7 @@ export function Wordmark({ link = true, className }: { link?: boolean; className
     <span className="flex items-center gap-2.5 select-none">
       <span
         aria-hidden
-        className="flex size-8 items-center justify-center rounded-[11px] bg-accent text-white shadow-[inset_0_-2px_0_rgba(0,0,0,0.18)]"
+        className="flex size-8 items-center justify-center rounded-[11px] bg-accent text-[color:var(--on-accent)]"
       >
         {/* stylised "A" — agora pavilion mark */}
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none">

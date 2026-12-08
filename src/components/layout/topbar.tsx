@@ -73,19 +73,21 @@ export function Topbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-ivory/85 pl-4 pr-3 backdrop-blur-sm sm:pl-5">
+    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line/70 bg-ivory/70 pl-4 pr-3 backdrop-blur-md sm:pl-5">
       {/* Mobile menu */}
       <button
         onClick={onOpenNav}
-        className="mr-1 flex size-9 items-center justify-center rounded-lg text-ink-soft transition-colors hover:bg-sunken focus-visible:outline lg:hidden"
+        className="mr-1 flex size-9 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-sunken focus-visible:outline lg:hidden"
         aria-label="Open navigation"
       >
         <Menu className="size-4.5" />
       </button>
 
-      <p className="hidden min-w-0 truncate text-[13.5px] font-semibold text-ink-soft lg:block">
-        {title}
-      </p>
+      <div className="hidden min-w-0 items-center gap-2 lg:flex">
+        <span className="text-[12px] text-ink-faint">Agora</span>
+        <span className="text-[12px] text-line-strong">/</span>
+        <p className="truncate text-[13px] font-semibold text-ink">{title}</p>
+      </div>
 
       <div className="flex flex-1 items-center justify-end gap-1.5">
         <ThemeToggle />

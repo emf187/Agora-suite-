@@ -136,7 +136,7 @@ export function SessionCodeCard({
                 value={joinUrl}
                 size={148}
                 bgColor="#ffffff"
-                fgColor="#16211a"
+                fgColor="#242520"
                 title="Scan to join this session"
               />
             ) : (

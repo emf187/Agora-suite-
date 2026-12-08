@@ -48,7 +48,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       <FreshGate>
         <div className="flex min-h-dvh">
           {/* Desktop sidebar (pathname-aware pieces stream after prerender) */}
-          <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-line bg-surface lg:block">
+          <aside className="portal-sidebar fixed inset-y-0 left-0 z-30 hidden w-[236px] border-r border-line lg:block">
             <Suspense fallback={<div className="p-5 text-[12px] text-ink-faint">Menu…</div>}>
               <Sidebar />
             </Suspense>
@@ -56,7 +56,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
           {/* Mobile drawer */}
           <Dialog open={navOpen} onOpenChange={setNavOpen}>
-            <DialogContent className="left-0 top-0 h-dvh max-h-dvh max-w-[288px] translate-x-0 translate-y-0 animate-none overflow-y-auto rounded-none border-y-0 border-l-0 p-0">
+            <DialogContent className="portal-sidebar left-0 top-0 h-dvh max-h-dvh max-w-[288px] translate-x-0 translate-y-0 animate-none overflow-y-auto rounded-none border-y-0 border-l-0 p-0">
               <div className="sr-only">Navigation menu</div>
               <Suspense fallback={null}>
                 <Sidebar onNavigate={() => setNavOpen(false)} />
@@ -65,14 +65,14 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </Dialog>
 
           {/* Main column */}
-          <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
+          <div className="flex min-w-0 flex-1 flex-col lg:pl-[236px]">
             <Suspense fallback={<div className="h-14 border-b border-line bg-surface" />}>
               <Topbar onOpenNav={() => setNavOpen(true)} />
             </Suspense>
-            <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 xl:px-10">
               {children}
             </main>
-            <footer className="mx-auto w-full max-w-6xl px-4 pb-8 pt-2 sm:px-6 lg:px-8">
+            <footer className="mx-auto w-full max-w-[1400px] px-4 pb-8 pt-2 sm:px-6 lg:px-8 xl:px-10">
               <p className="text-[11.5px] leading-relaxed text-ink-faint">
                 Agora · one organised workspace for every course, role and campus.
               </p>

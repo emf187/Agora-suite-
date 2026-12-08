@@ -48,22 +48,21 @@ function Stat({
   return (
     <Link
       href={href}
-      className={cn(
-        "rounded-3xl border p-4 transition-colors",
-        tone === "warn"
-          ? "border-warn-ink/20 bg-warn-soft/60 hover:bg-warn-soft"
-          : tone === "accent"
-            ? "border-accent-border bg-accent-soft/60 hover:bg-accent-soft"
-            : "border-line bg-surface hover:bg-sunken",
-      )}
+      className="rounded-[18px] border border-line bg-surface p-4 shadow-[0_1px_2px_rgb(32_30_26/0.04)] transition-colors hover:border-line-strong hover:shadow-[0_12px_32px_-18px_rgb(32_30_26/0.18)]"
     >
-      <Icon
+      <span
         className={cn(
-          "size-4",
-          tone === "warn" ? "text-warn-ink" : tone === "accent" ? "text-accent" : "text-ink-faint",
+          "flex size-8 items-center justify-center rounded-lg",
+          tone === "warn"
+            ? "bg-clay-soft text-clay"
+            : tone === "accent"
+              ? "bg-sky-soft text-sky"
+              : "bg-butter-soft text-butter",
         )}
-      />
-      <p className="mt-2 text-[22px] font-semibold tabular-nums leading-none text-ink">{value}</p>
+      >
+        <Icon className="size-4" />
+      </span>
+      <p className="mt-3 text-[24px] font-semibold tabular-nums leading-none text-ink">{value}</p>
       <p className="mt-1.5 text-[11.5px] leading-snug text-ink-faint">{label}</p>
     </Link>
   );
@@ -87,7 +86,7 @@ function ShellAction({
       className={cn(
         "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg border px-3 text-[12.5px] font-medium transition-colors",
         primary
-          ? "border-accent-border bg-accent-soft text-accent hover:bg-accent-border/40"
+          ? "border-transparent bg-accent text-[color:var(--on-accent)] hover:bg-accent-hover"
           : "border-line-strong bg-surface text-ink-soft hover:bg-sunken hover:text-ink",
       )}
     >
@@ -166,11 +165,11 @@ export function LecturerDashboard() {
   return (
     <div className="flex flex-col gap-5">
       {/* Welcome */}
-      <section className="rounded-3xl border border-line bg-surface p-5 sm:p-6">
+      <section className="rounded-[22px] border border-line bg-surface p-5 shadow-[0_1px_2px_rgb(32_30_26/0.04)] sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <p className="text-[12.5px] font-medium text-accent">{greeting(now)},</p>
-            <h1 className="mt-1 text-xl font-semibold tracking-[-0.01em] text-ink sm:text-2xl">
+            <p className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-ink-faint">{greeting(now)}</p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-[-0.025em] text-ink sm:text-[30px]">
               {viewer.name}
             </h1>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-ink-faint">
@@ -239,12 +238,17 @@ export function LecturerDashboard() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Assignment pipeline */}
             <Card className="lg:col-span-2">
-              <div className="flex items-center justify-between px-5 pt-4">
-                <div>
-                  <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Assignment tracker</h2>
-                  <p className="mt-0.5 text-[12px] text-ink-faint">
-                    How many students have submitted vs started, per assignment.
-                  </p>
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-clay-soft text-clay">
+                    <ClipboardList className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Assignment tracker</h2>
+                    <p className="mt-0.5 text-[12px] text-ink-faint">
+                      How many students have submitted vs started, per assignment.
+                    </p>
+                  </div>
                 </div>
                 <Link href="/assignments" className="text-[12.5px] font-medium text-accent hover:underline">
                   Open all
@@ -266,8 +270,13 @@ export function LecturerDashboard() {
 
             {/* Pending meetings */}
             <Card>
-              <div className="flex items-center justify-between px-5 pt-4">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Meeting requests</h2>
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-soft text-sky">
+                    <Users className="size-4" />
+                  </span>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Meeting requests</h2>
+                </div>
                 <Link href="/meetings" className="text-[12.5px] font-medium text-accent hover:underline">
                   All
                 </Link>
@@ -328,14 +337,19 @@ export function LecturerDashboard() {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
             {/* Open questions */}
             <Card className="lg:col-span-2">
-              <div className="flex items-center justify-between px-5 pt-4">
-                <div>
-                  <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
-                    Questions waiting for you
-                  </h2>
-                  <p className="mt-0.5 text-[12px] text-ink-faint">
-                    Draft answers with the AI assistant, then verify before publishing.
-                  </p>
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-butter-soft text-butter">
+                    <HelpCircle className="size-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
+                      Questions waiting for you
+                    </h2>
+                    <p className="mt-0.5 text-[12px] text-ink-faint">
+                      Draft answers with the AI assistant, then verify before publishing.
+                    </p>
+                  </div>
                 </div>
                 <Link href="/questions" className="text-[12.5px] font-medium text-accent hover:underline">
                   Answer them
@@ -350,7 +364,7 @@ export function LecturerDashboard() {
                       href="/questions"
                       className="flex items-start gap-3 px-5 py-3 transition-colors hover:bg-sunken/60"
                     >
-                      <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-md border border-accent-border bg-accent-soft text-[11px] font-bold text-accent">
+                      <span className="flex h-9 w-14 shrink-0 items-center justify-center rounded-xl border border-sky/20 bg-sky-soft text-[11px] font-bold text-sky">
                         {c?.code.split(" ")[1]}
                       </span>
                       <span className="min-w-0 flex-1">
@@ -378,8 +392,13 @@ export function LecturerDashboard() {
 
             {/* Live attendance */}
             <Card>
-              <div className="flex items-center justify-between px-5 pt-4">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Live check-ins</h2>
+              <div className="flex items-center justify-between gap-3 px-5 pt-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-sky-soft text-sky">
+                    <ClipboardCheck className="size-4" />
+                  </span>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Live check-ins</h2>
+                </div>
                 <Link href="/attendance" className="text-[12.5px] font-medium text-accent hover:underline">
                   Manage
                 </Link>
@@ -427,8 +446,13 @@ export function LecturerDashboard() {
 
           {/* Group chatter */}
           <Card>
-            <div className="flex items-center justify-between px-5 pt-4">
-              <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Course group activity</h2>
+            <div className="flex items-center justify-between gap-3 px-5 pt-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-clay-soft text-clay">
+                  <Megaphone className="size-4" />
+                </span>
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Course group activity</h2>
+              </div>
               <Link href="/messages" className="text-[12.5px] font-medium text-accent hover:underline">
                 Open messages
               </Link>
@@ -446,7 +470,7 @@ export function LecturerDashboard() {
                     <span
                       className={cn(
                         "mt-1.5 size-1.5 shrink-0 rounded-full",
-                        author?.role === "student" ? "bg-accent" : "bg-success",
+                        author?.role === "student" ? "bg-sky" : "bg-clay",
                       )}
                     />
                     <span className="min-w-0">

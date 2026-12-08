@@ -199,7 +199,7 @@ export function AIAssistant({
                   className={cn(
                     "whitespace-pre-wrap rounded-lg px-3 py-2 text-[12.5px] leading-relaxed",
                     t.role === "user"
-                      ? "bg-accent text-white"
+                      ? "bg-accent text-[color:var(--on-accent)]"
                       : "border border-line bg-sunken/60 text-ink",
                   )}
                 >
