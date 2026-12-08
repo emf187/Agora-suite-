@@ -1,110 +1,8 @@
-import {
-  BookOpen,
-  CalendarDays,
-  CalendarClock,
-  ClipboardCheck,
-  ClipboardList,
-  FileText,
-  HelpCircle,
-  Inbox,
-  LayoutDashboard,
-  LibraryBig,
-  MapPin,
-  Megaphone,
-  Network,
-  School,
-  Sparkles,
-  UserRound,
-  Users,
-  Building2,
-} from "lucide-react";
 import type { Persona } from "./seed";
+import { moduleGateway, type NavItem } from "@/core/gateway";
+import "@/modules";
 
-export interface NavItem {
-  href: string;
-  label: string;
-  icon: React.ComponentType<{ className?: string }>;
-  /** badge key for unread counts etc. */
-  badge?: "notifications";
-}
-
-export const NAV_CONFIG: Record<Persona, NavItem[]> = {
-  student: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/courses", label: "My Courses", icon: BookOpen },
-    { href: "/locator", label: "Live attendance", icon: MapPin },
-    { href: "/timetable", label: "Timetable", icon: CalendarDays },
-    { href: "/library", label: "My Library", icon: LibraryBig },
-    { href: "/projects", label: "Projects", icon: Network },
-    { href: "/planner", label: "Study Planner", icon: CalendarClock },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/profile", label: "Profile", icon: UserRound },
-    { href: "/explore", label: "Explore Agora", icon: Sparkles },
-  ],
-  rep: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/courses", label: "My Courses", icon: BookOpen },
-    { href: "/locator", label: "Live attendance", icon: MapPin },
-    { href: "/timetable", label: "Timetable", icon: CalendarDays },
-    { href: "/library", label: "My Library", icon: LibraryBig },
-    { href: "/projects", label: "Projects", icon: Network },
-    { href: "/planner", label: "Study Planner", icon: CalendarClock },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/profile", label: "Profile", icon: UserRound },
-    { href: "/explore", label: "Explore Agora", icon: Sparkles },
-  ],
-  lecturer: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/courses", label: "My Courses", icon: BookOpen },
-    { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
-    { href: "/office", label: "Office Suite", icon: FileText },
-    { href: "/locator", label: "Live attendance", icon: MapPin },
-    { href: "/assignments", label: "Assignments", icon: ClipboardList },
-    { href: "/questions", label: "Questions", icon: HelpCircle },
-    { href: "/projects", label: "Projects", icon: Network },
-    { href: "/meetings", label: "Meeting Requests", icon: Users },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/announcements", label: "Announcements", icon: Megaphone },
-    { href: "/profile", label: "Profile", icon: UserRound },
-  ],
-  hod: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/department", label: "Department", icon: Building2 },
-    { href: "/courses", label: "Courses", icon: BookOpen },
-    { href: "/lecturers", label: "Lecturers", icon: School },
-    { href: "/questions", label: "Questions", icon: HelpCircle },
-    { href: "/announcements", label: "Announcements", icon: Megaphone },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/profile", label: "Profile", icon: UserRound },
-    { href: "/explore", label: "Explore Agora", icon: Sparkles },
-  ],
-  myself: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/courses", label: "My Courses", icon: BookOpen },
-    { href: "/locator", label: "Live attendance", icon: MapPin },
-    { href: "/timetable", label: "Timetable", icon: CalendarDays },
-    { href: "/library", label: "My Library", icon: LibraryBig },
-    { href: "/projects", label: "Projects", icon: Network },
-    { href: "/planner", label: "Study Planner", icon: CalendarClock },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/profile", label: "Profile", icon: UserRound },
-    { href: "/explore", label: "Explore Agora", icon: Sparkles },
-  ],
-  myself_lecturer: [
-    { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
-    { href: "/courses", label: "My Courses", icon: BookOpen },
-    { href: "/attendance", label: "Attendance", icon: ClipboardCheck },
-    { href: "/office", label: "Office Suite", icon: FileText },
-    { href: "/locator", label: "Live attendance", icon: MapPin },
-    { href: "/assignments", label: "Assignments", icon: ClipboardList },
-    { href: "/questions", label: "Questions", icon: HelpCircle },
-    { href: "/projects", label: "Projects", icon: Network },
-    { href: "/meetings", label: "Meeting Requests", icon: Users },
-    { href: "/messages", label: "Messages", icon: Inbox },
-    { href: "/announcements", label: "Announcements", icon: Megaphone },
-    { href: "/profile", label: "Profile", icon: UserRound },
-  ],
-};
+export type { NavItem };
 
 export const PERSONA_META: Record<
   Persona,
@@ -121,3 +19,15 @@ export const PERSONA_META: Record<
     blurb: "Your own lecturer identity",
   },
 };
+
+/**
+ * Navigation is a projection of the module registry. Features that are not
+ * registered (or are disabled for this deployment) disappear from every role
+ * automatically.
+ */
+export const NAV_CONFIG = Object.fromEntries(
+  (Object.keys(PERSONA_META) as Persona[]).map((persona) => [
+    persona,
+    moduleGateway.navFor(persona),
+  ]),
+) as Record<Persona, NavItem[]>;

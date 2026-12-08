@@ -1,28 +1,49 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Agora
 
-## Getting Started
+A modular, local-first university portal: courses, live attendance, assignments,
+library, messaging, AI study support and a lecturer Office Suite.
 
-First, run the development server:
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Production build:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+```
+
+## Architecture
+
+The portal is a **modular monolith**. Next.js route files are thin wrappers;
+each product area lives in `src/modules/<feature>/` with its own components,
+logic and manifest. Modules register with the gateway in
+`src/core/gateway/`, which drives navigation, capabilities and per-deployment
+feature toggles.
+
+- Full guide: [`ARCHITECTURE.md`](./ARCHITECTURE.md)
+- Module contracts: `src/modules/<id>/module.ts`
+- Gateway: `src/core/gateway/`
+- Shared UI: `src/components/ui`, `src/components/layout`
+- Shared state/types: `src/lib`
+
+Enable a subset of modules for a deployment:
+
+```bash
+NEXT_PUBLIC_AGORA_MODULES=attendance,courses,office,profile
+```
 
 ## Office Suite
 
-Lecturers open the Office Suite from the dashboard or sidebar; it is served by this portal at `/office` and embedded full-screen from `public/office-app`. No second server is required in development or production.
+Lecturers open the Office Suite from the sidebar; the portal serves it at
+`/office` and embeds the standalone Vite app from `public/office-app`. No second
+server is required in development or production.
 
 To refresh the embedded build after changing the standalone Office app:
 
@@ -30,19 +51,16 @@ To refresh the embedded build after changing the standalone Office app:
 npm run office:sync
 ```
 
-The script builds `../agora suite/agora-office` by default. Set `AGORA_OFFICE_DIR` to point at another checkout, then commit the regenerated `public/office-app` so deployments stay self-contained. `NEXT_PUBLIC_OFFICE_URL` is optional and only changes the "New tab" link (useful for the Vite dev server on `:5173`).
+The script builds `../agora suite/agora-office` by default. Set
+`AGORA_OFFICE_DIR` to point at another checkout, then commit the regenerated
+`public/office-app` so deployments stay self-contained.
+`NEXT_PUBLIC_OFFICE_URL` is optional and only changes the "New tab" link.
 
-## Learn More
+## Environment
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `NEXT_PUBLIC_API_URL` — FastAPI base URL. Unset = local-first mode.
+- `NEXT_PUBLIC_OPENROUTER_API_KEY` — optional AI key.
+- `NEXT_PUBLIC_OPENROUTER_MODEL` — AI model override.
+- `NEXT_PUBLIC_AGORA_MODULES` — comma-separated module allow-list.
+- `NEXT_PUBLIC_OFFICE_URL` — optional standalone Office URL.
+- `NEXT_PUBLIC_OFFICE_EMBED_PATH` — embedded Office entry point.
