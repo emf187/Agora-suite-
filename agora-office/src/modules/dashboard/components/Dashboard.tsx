@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useState } from 'react'
 import { Icon } from '../../../components/icons'
 import { formatWhen } from '../../../lib/storage'
-import { engineLabel, type EngineHealth } from '../../../lib/engine'
+import { type EngineHealth } from '../../../lib/engine'
 import type { FileKind, OfficeFile } from '../../../types'
 import { moduleGateway } from '../../../core/gateway'
 
@@ -63,26 +63,18 @@ export function Dashboard({
     return list
   }, [files, tab, query])
 
-  const recentCount = files.length
-  const starredCount = files.filter((f) => f.starred).length
-
   const engineState = !engineChecked
     ? 'checking'
     : engine?.ok
       ? engine.engine.available ? 'ready' : 'warn'
       : 'offline'
-  const engineTitle = !engineChecked
-    ? 'Checking engine…'
-    : engine?.ok
-      ? engineLabel(engine)
-      : 'Engine offline'
   const engineBody = !engineChecked
-    ? 'Contacting the local conversion service.'
+    ? 'Checking the conversion service.'
     : engine?.ok
       ? engine.engine.available
-        ? `Service ${engine.version} is ready for DOCX, XLSX and PPTX.`
-        : 'Service is online, but the OpenDocument converter is not available.'
-      : 'Optional service. Start it to import DOCX, XLSX and PPTX files.'
+        ? 'Ready for DOCX, XLSX and PPTX.'
+        : 'Converter unavailable.'
+      : 'Optional. Start it to import DOCX, XLSX and PPTX.'
 
   function beginRename(file: OfficeFile) {
     setRenaming(file)
@@ -101,11 +93,6 @@ export function Dashboard({
 
   const heading = tab === 'starred' ? 'Starred files' : tab === 'all' ? 'All files' : 'Recent files'
   const countText = `${visible.length} ${visible.length === 1 ? 'file' : 'files'}`
-  const countDetail = tab === 'recent'
-    ? `${recentCount} in this workspace`
-    : tab === 'starred'
-      ? `${starredCount} starred in total`
-      : 'Everything saved in this browser'
 
   return (
     <div className="app">
@@ -125,22 +112,6 @@ export function Dashboard({
           >
             <Icon name="folder" size={17} /> <span>Home</span>
           </button>
-          <button
-            type="button"
-            className={`sidenav-item ${tab === 'all' ? 'on' : ''}`}
-            onClick={() => setTab('all')}
-            aria-label="All files"
-          >
-            <Icon name="grid" size={17} /> <span>All files</span>
-          </button>
-          <button
-            type="button"
-            className={`sidenav-item ${tab === 'starred' ? 'on' : ''}`}
-            onClick={() => setTab('starred')}
-            aria-label="Starred files"
-          >
-            <Icon name="star" size={17} /> <span>Starred</span>
-          </button>
 
           <p className="sidenav-label">Create</p>
           <button type="button" className="sidenav-item" onClick={() => onCreate('doc')} aria-label="New document">
@@ -158,18 +129,6 @@ export function Dashboard({
         </nav>
 
         <div className="sidenav-foot">
-          <button
-            type="button"
-            className="engine-mini"
-            onClick={() => void refreshEngine()}
-            title="Refresh engine status"
-          >
-            <span className={`engine-dot ${engineState}`} />
-            <span>
-              <strong>{refreshing ? 'Checking…' : engineTitle}</strong>
-              <em>{refreshing ? 'Please wait' : 'Click to refresh'}</em>
-            </span>
-          </button>
           <button
             type="button"
             className="profile-chip"
@@ -203,21 +162,6 @@ export function Dashboard({
               aria-label="Search files"
             />
           </div>
-
-          <button className="btn outline" onClick={() => importRef.current?.click()}>
-            <Icon name="upload" size={15} /> <span className="hide-sm">Import</span>
-          </button>
-          <input
-            ref={importRef}
-            type="file"
-            accept=".csv,.txt,.html,.json,.docx,.doc,.odt,.rtf,.xlsx,.ods,.pptx"
-            style={{ display: 'none' }}
-            onChange={(e) => {
-              const f = e.target.files?.[0]
-              if (f) onImportFile(f)
-              e.target.value = ''
-            }}
-          />
         </header>
 
         <main className="dash">
@@ -226,13 +170,8 @@ export function Dashboard({
               <p className="eyebrow">Agora workspace</p>
               <h1 className="dash-title">{greeting()}, {viewerName}.</h1>
               <p className="dash-sub">
-                Your documents, spreadsheets and presentations, connected to your courses in the Agora portal.
+                Documents, sheets and slides for your Agora courses.
               </p>
-              <div className="hero-meta">
-                <span className="hero-live"><span className="dot-live" /> Classroom connected</span>
-                <span className="hero-sep" />
-                <span>{recentCount} {recentCount === 1 ? 'file' : 'files'} in this workspace</span>
-              </div>
             </div>
             <div className="hero-actions">
               <button className="btn outline" onClick={() => importRef.current?.click()}>
@@ -241,6 +180,17 @@ export function Dashboard({
               <button className="btn primary" onClick={() => onCreate('doc')}>
                 <Icon name="plus" size={15} /> New file
               </button>
+              <input
+                ref={importRef}
+                type="file"
+                accept=".csv,.txt,.html,.json,.docx,.doc,.odt,.rtf,.xlsx,.ods,.pptx"
+                style={{ display: 'none' }}
+                onChange={(e) => {
+                  const f = e.target.files?.[0]
+                  if (f) onImportFile(f)
+                  e.target.value = ''
+                }}
+              />
             </div>
           </section>
 
@@ -274,7 +224,7 @@ export function Dashboard({
               <div className="files-head">
                 <div>
                   <h2 className="section-title">{heading}</h2>
-                  <p className="section-sub">{countText} · {countDetail}</p>
+                  <p className="section-sub">{countText}</p>
                 </div>
                 <div className="seg" role="tablist" aria-label="Filter files">
                   <button
@@ -315,8 +265,8 @@ export function Dashboard({
                   <h3>{query ? 'No files match your search' : tab === 'starred' ? 'No starred files yet' : 'Your workspace is ready'}</h3>
                   <p>
                     {query
-                      ? 'Try a different name, or clear the search to see everything.'
-                      : 'Create a document, spreadsheet or presentation. Files are saved automatically in this browser.'}
+                      ? 'Try a different name, or clear the search.'
+                      : 'Choose a format above to get started.'}
                   </p>
                   {!query && (
                     <button className="btn primary" onClick={() => onCreate('doc')}>
@@ -378,9 +328,7 @@ export function Dashboard({
                 </div>
               )}
 
-              <p className="dash-foot">
-                Autosaved locally. In the full Agora deployment, files sync to your course workspace and are visible to registered students only.
-              </p>
+              <p className="dash-foot">Autosaved in this browser.</p>
             </div>
 
             <aside className="rail" aria-label="Workspace details">
@@ -389,13 +337,10 @@ export function Dashboard({
                   <span className="rail-icon sky"><Icon name="cap" size={18} /></span>
                   <div>
                     <h3>Agora Classroom</h3>
-                    <p>Synced workspace</p>
                   </div>
                   <span className="live-tag">Live</span>
                 </div>
-                <p className="rail-copy">
-                  CSC 301 and CSC 305 · 40 students registered. Attendance data is ready to sync into a sheet.
-                </p>
+                <p className="rail-copy">CSC 301 · CSC 305 · 40 students</p>
                 <button className="btn rail-btn" onClick={onCreateAttendance}>
                   <Icon name="sheet" size={15} /> Open attendance sheet
                 </button>
@@ -406,7 +351,6 @@ export function Dashboard({
                   <span className={`rail-icon ${engineState}`}><Icon name="cloud" size={18} /></span>
                   <div>
                     <h3>Office engine</h3>
-                    <p>File conversion</p>
                   </div>
                   <span className={`engine-dot ${engineState}`} />
                 </div>
@@ -422,7 +366,7 @@ export function Dashboard({
 
               <section className="rail-card tip-card">
                 <span className="tip-kicker"><Icon name="sparkles" size={14} /> Tip</span>
-                <p>Name files with the course and week — “CSC 301 · Week 04 notes” — so they stay easy to find all semester.</p>
+                <p>Name files by course and week — e.g. “CSC 301 · Week 04”.</p>
               </section>
             </aside>
           </div>

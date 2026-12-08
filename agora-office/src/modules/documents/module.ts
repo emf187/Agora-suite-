@@ -15,7 +15,7 @@ export const documentsModule = defineModule({
   order: 10,
   fileKind: "doc",
   createLabel: "New document",
-  createDescription: "Write notes, assignments and lecture handouts.",
+  createDescription: "Notes, handouts and reports.",
   tint: "var(--sky-soft)",
   tone: "var(--sky)",
   provides: ["office.documents"],

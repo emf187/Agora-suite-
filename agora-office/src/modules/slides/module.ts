@@ -15,7 +15,7 @@ export const slidesModule = defineModule({
   order: 30,
   fileKind: "slides",
   createLabel: "New presentation",
-  createDescription: "Build slides and present them full screen.",
+  createDescription: "Decks and full-screen presenting.",
   tint: "var(--gold-soft)",
   tone: "var(--gold)",
   provides: ["office.presentations"],
