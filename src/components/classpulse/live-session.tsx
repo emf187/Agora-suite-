@@ -137,7 +137,7 @@ export function SessionCodeCard({
                 size={148}
                 bgColor="#ffffff"
                 fgColor="#16211a"
-                title="Scan to join this ClassPulse session"
+                title="Scan to join this session"
               />
             ) : (
               <div className="flex size-[148px] items-center justify-center text-center text-[11px] text-ink-faint">

@@ -229,9 +229,6 @@ export function StudentConsole() {
               only when you check in.
             </p>
           </div>
-          <Badge variant="accent">
-            <Navigation className="size-3" /> Student check-in
-          </Badge>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -351,9 +348,6 @@ function JoinedSession({
                 Live
               </Badge>
               <LinkBadge mode={guest.linkMode} />
-              <Badge variant="outline">
-                {session.mode === "class" ? "Class session" : "Study circle"}
-              </Badge>
             </div>
             <h2 className="mt-2 text-[17px] font-semibold tracking-[-0.01em] text-ink">
               {session.courseCode} · {session.courseTitle}

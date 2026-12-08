@@ -85,7 +85,6 @@ export default function LandingPage() {
       <div className="w-full max-w-3xl">
         <div className="flex items-center justify-between">
           <Wordmark link={false} />
-          <Badge variant="neutral">Early access · v0.1</Badge>
         </div>
 
         {/* Hero */}

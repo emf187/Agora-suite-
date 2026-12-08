@@ -1170,7 +1170,7 @@ export function AgoraProvider({ children }: { children: React.ReactNode }) {
           courseId,
           type: "attendance",
           title: `Check-in open for ${c?.code ?? courseId}`,
-          body: "Join the live ClassPulse session with the room code and the current 6-digit code.",
+          body: "Join the live session with the room code and the fixed 6-digit code.",
           href: "/locator",
         });
         return id;

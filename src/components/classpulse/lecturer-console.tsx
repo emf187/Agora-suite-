@@ -7,7 +7,6 @@ import {
   LocateFixed,
   MapPin,
   Play,
-  Radio,
   Square,
   Timer,
   UserCheck,
@@ -426,9 +425,6 @@ export function LecturerConsole() {
               >
                 <Download className="size-3.5" /> Export sheet
               </Button>
-              <Badge variant={flagged ? "danger" : "success"}>
-                <Radio className="size-3" /> Live
-              </Badge>
             </div>
           </div>
           <RosterTable
@@ -466,9 +462,6 @@ export function LecturerConsole() {
             evidence are reviewed live before a check-in reaches the register.
           </p>
         </div>
-        <Badge variant="accent">
-          <Radio className="size-3" /> Lecturer device
-        </Badge>
       </div>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">

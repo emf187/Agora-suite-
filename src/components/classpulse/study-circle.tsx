@@ -125,7 +125,6 @@ export function StudyCircleHost({ viewer }: { viewer: Person }) {
                 <Badge variant="success">
                   <Radio className="size-3" /> Live
                 </Badge>
-                <Badge variant="outline">Study circle</Badge>
               </div>
               <h2 className="mt-2 text-[15px] font-semibold text-ink">
                 Nearby classmates
@@ -209,9 +208,6 @@ export function StudyCircleHost({ viewer }: { viewer: Person }) {
             band without a lecturer.
           </p>
         </div>
-        <Badge variant="accent">
-          <Radio className="size-3" /> Student host
-        </Badge>
       </div>
 
       <div className="mt-4 rounded-2xl border border-line bg-sunken/30 p-3">

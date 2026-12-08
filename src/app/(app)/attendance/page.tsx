@@ -157,7 +157,7 @@ function AttendanceView() {
     <div>
       <PageHeading
         title="Attendance"
-        description="Semester register with a 75% threshold. Live check-ins come from ClassPulse: session code, GPS and motion evidence, device checks, and a tamper-evident log."
+        description="Semester register with a 75% threshold. Live check-ins use a session code, GPS and motion evidence, device checks, and a tamper-evident log."
       />
 
       {/* Controls */}
@@ -202,8 +202,8 @@ function AttendanceView() {
         </div>
         <p className="mt-3 text-[11.5px] leading-relaxed text-ink-faint">
           {isLecturer
-            ? "Start and end the live class in ClassPulse. Verified check-ins are written to this register; the ledger keeps a tamper-evident receipt."
-            : "Check in from ClassPulse. Your lecturer's device records the verified result; this page shows the register saved on this device."}
+            ? "Start and end the live class from Live attendance. Verified check-ins are written to this register; the ledger keeps a tamper-evident receipt."
+            : "Check in from Live attendance. Your lecturer's device records the verified result; this page shows the register saved on this device."}
         </p>
       </Card>
 
