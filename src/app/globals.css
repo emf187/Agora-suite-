@@ -125,11 +125,7 @@
 }
 
 body {
-  background:
-    radial-gradient(1100px 620px at 4% -8%, rgba(128, 108, 176, 0.13), transparent 60%),
-    radial-gradient(900px 540px at 100% 0%, rgba(150, 132, 186, 0.08), transparent 55%),
-    var(--bg);
-  background-attachment: fixed;
+  background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01";
@@ -138,20 +134,12 @@ body {
 }
 
 .portal-sidebar {
-  background:
-    radial-gradient(120% 40% at 0% 0%, rgba(136, 116, 182, 0.17), transparent 62%),
-    linear-gradient(180deg, #fbf9ff 0%, #f8f6f1 48%, #f7f4ee 100%);
-  border-color: color-mix(in oklab, var(--line) 80%, transparent);
-}
-
-.dark .portal-sidebar {
-  background:
-    radial-gradient(120% 40% at 0% 0%, rgba(126, 108, 166, 0.14), transparent 62%),
-    linear-gradient(180deg, #17161a 0%, #141311 48%, #121211 100%);
+  background: var(--surface);
+  border-color: var(--line);
 }
 
 ::selection {
-  background: rgba(126, 108, 166, 0.20);
+  background: rgba(36, 37, 34, 0.14);
 }
 
 /* Focus visibility for keyboard users */
