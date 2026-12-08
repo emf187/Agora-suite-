@@ -6,8 +6,7 @@
  * Usage:
  *   npm run office:sync
  *
- * The office source defaults to the sibling checkout used in development:
- *   ../agora suite/agora-office
+ * The office source defaults to `agora-office/` in this repository.
  * Override it with AGORA_OFFICE_DIR when the checkout lives elsewhere.
  */
 import { cpSync, existsSync, rmSync } from "node:fs";
@@ -18,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const portalRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const officeDir = process.env.AGORA_OFFICE_DIR
   ? path.resolve(process.env.AGORA_OFFICE_DIR)
-  : path.resolve(portalRoot, "..", "agora suite", "agora-office");
+  : path.resolve(portalRoot, "agora-office");
 const target = path.join(portalRoot, "public", "office-app");
 
 if (!existsSync(path.join(officeDir, "package.json"))) {

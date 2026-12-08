@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Independent services keep their own tooling and config.
+    "agora-office/**",
+    "backend/**",
+    "office-engine/**",
+    "mobile/**",
+    "public/office-app/**",
   ]),
 ]);
 

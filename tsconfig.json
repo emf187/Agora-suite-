@@ -30,5 +30,12 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": ["node_modules"]
+  "exclude": [
+    "node_modules",
+    "agora-office",
+    "backend",
+    "office-engine",
+    "mobile",
+    "public/office-app"
+  ]
 }
