@@ -1,87 +1,42 @@
-from contextlib import asynccontextmanager
+"""Agora API — application assembly.
 
-from fastapi import FastAPI, Request, Response
+Only the shell lives here: settings, lifespan, CORS, exception handling and
+the gateway wiring. Feature endpoints and their prefixes are owned by
+`app/modules/<id>/module.py`; external capabilities are owned by the adapter
+gateway in `app/core/gateway`.
+"""
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-import os
+from fastapi.responses import JSONResponse
 
-# -----------------------------------------------------------------
-# 1. Import all models so they register with Base.metadata
-# -----------------------------------------------------------------
-from app.models import *  # noqa: F401,F403 – registers all tables with Base.metadata
+from app.core.config import settings
+from app.core.db import lifespan as db_lifespan
+from app.core.gateway import adapter_gateway, module_gateway
 
-# -----------------------------------------------------------------
-# 2. Engine creation
-# -----------------------------------------------------------------
-import sys
-sys.path.insert(0, r'C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite\backend')
-DATABASE_URL = os.getenv(
-    "DATABASE_URL",
-    "postgresql+asyncpg://agora:agora@localhost:5432/agora",
-)
+# Import all models so they register with Base.metadata before the lifespan
+# runs `create_all`. The module routers import them too, but the order here is
+# explicit on purpose.
+from app.models import *  # noqa: F401,F403
 
-_async_engine: "AsyncEngine | None" = None
+from app.api.v1 import api_v1_router
 
-
-def get_engine() -> "AsyncEngine":
-    global _async_engine
-    if _async_engine is None:
-        from sqlalchemy.ext.asyncio import create_async_engine
-        _async_engine = create_async_engine(
-            DATABASE_URL,
-            echo=False,
-            future=True,
-            pool_size=20,
-            max_overflow=0,
-        )
-    return _async_engine
-
-
-# Async session factory
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy.ext.asyncio import AsyncSession as _AsyncSession
-
-AsyncSessionLocal = sessionmaker(
-    bind=get_engine(),
-    class_=_AsyncSession,
-    expire_on_commit=False,
-    autoflush=False,
-    autocommit=False,
-)
-
-
-# -----------------------------------------------------------------
-# 3. Lifespan / startup
-# -----------------------------------------------------------------
-@asynccontextmanager
-async def lifespan(app):
-    """Startup: ensure extensions (pgvector, pgcrypto) are available."""
-    engine = get_engine()
-    async with engine.begin() as conn:
-        # pgvector + pgcrypto are usually installed by the Docker image;
-        # in production you'd CREATE EXTENSION once via migration.
-        # create_all is idempotent (IF NOT EXISTS).
-        from sqlalchemy import Base as SABase
-        await conn.run_sync(SABase.metadata.create_all)
-    yield
-    await engine.dispose()
-
-
-# -----------------------------------------------------------------
-# 4. FastAPI app instance
-# -----------------------------------------------------------------
 app = FastAPI(
-    title="Agora API",
-    version="0.1.0",
-    description="Agora — school portal for Nigerian universities",
-    docs_url="/docs", redoc_url="/redoc",
+    title=settings.app_name,
+    version=settings.app_version,
+    description="Agora — academic platform API",
+    docs_url="/docs",
+    redoc_url="/redoc",
+    lifespan=db_lifespan,
 )
 
 # -----------------------------------------------------------------
-# 5. CORS — allow the Flutter web view and dev frontends
+# CORS — portal, Office editor, mobile web view and dev servers
 # -----------------------------------------------------------------
-allowed_origins = [o.strip() for o in os.getenv(
-    "CORS_ORIGINS", "http://localhost:3000,http://localhost:5173"
-).split(",")]
+allowed_origins = [
+    origin.strip()
+    for origin in settings.cors_origins.split(",")
+    if origin.strip()
+]
 
 app.add_middleware(
     CORSMiddleware,
@@ -92,39 +47,47 @@ app.add_middleware(
     expose_headers=["*"],
 )
 
+
 # -----------------------------------------------------------------
-# 6. Global exception handler for consistent error output
+# Consistent error output
 # -----------------------------------------------------------------
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     detail = str(exc)
-    if os.getenv("APP_ENV", "dev") == "dev":
+    if settings.app_env == "dev":
         detail = f"{type(exc).__name__}: {detail}"
-    code = 500 if not isinstance(exc, HTTPException) else exc.status_code
-    return JSONResponse(status_code=code, content={"error": detail, "path": str(request.url)})
+    code = exc.status_code if isinstance(exc, HTTPException) else 500
+    return JSONResponse(
+        status_code=code,
+        content={"error": detail, "path": str(request.url)},
+    )
+
 
 # -----------------------------------------------------------------
-# 7. Include module routers
+# Feature routers — mounted by the module gateway
 # -----------------------------------------------------------------
-from app.api.v1 import api_router  # noqa: E402
+app.include_router(api_v1_router, prefix="/api", tags=["Agora API"])
 
-app.include_router(api_router, prefix="/api/v1", tags=["Agora API"])
 
 # -----------------------------------------------------------------
-# 8. Root endpoint
+# Root and health
 # -----------------------------------------------------------------
 @app.get("/", include_in_schema=False)
 async def root():
     return {
         "message": "Agora API is running",
         "docs": "/docs",
-        "version": "0.1.0",
-        "env": os.getenv("APP_ENV", "dev"),
+        "version": settings.app_version,
+        "env": settings.app_env,
     }
 
-# -----------------------------------------------------------------
-# 9. Health check
-# -----------------------------------------------------------------
+
 @app.get("/api/v1/health", include_in_schema=False)
 async def health():
-    return {"status": "ok", "env": os.getenv("APP_ENV", "dev")}
+    """Liveness plus the active module and adapter inventory."""
+    return {
+        "status": "ok",
+        "env": settings.app_env,
+        "modules": [module.id for module in module_gateway.active()],
+        "adapters": [adapter.id for adapter in adapter_gateway.list()],
+    }

@@ -20,6 +20,8 @@ password_hasher = PasswordHasher()
 
 from jose import jwt as jwt_handler, JWTError
 
+from app.core.config import settings
+
 # -----------------------------------------------------------------
 # Password hashing (argon2id)
 # -----------------------------------------------------------------
@@ -41,7 +43,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 # -----------------------------------------------------------------
 def make_access_token(subject: str, *, expires_minutes: int | None = None) -> str:
     """Create a short-lived JWT."""
-    expires = timedelta(minutes=expires_minutes or 15)
+    expires = timedelta(minutes=expires_minutes or settings.access_token_minutes)
     now = datetime.now(timezone.utc)
     payload = {
         "sub": subject,
@@ -49,13 +51,14 @@ def make_access_token(subject: str, *, expires_minutes: int | None = None) -> st
         "exp": now + expires,
         "jti": secrets.token_hex(16),
     }
-    return jwt_handler.encode(payload, secrets.token_urlsafe(32), algorithm="HS256")
+    return jwt_handler.encode(payload, settings.jwt_secret, algorithm=settings.jwt_algorithm)
 
 
 def decode_access_token(token: str) -> dict:
     """Validate and decode a JWT. Raises on invalid."""
-    # Use a fixed secret for demo; in prod use settings.jwt_secret
-    return jwt_handler.decode(token, secrets.token_urlsafe(32), algorithms=["HS256"])
+    return jwt_handler.decode(
+        token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
+    )
 
 
 # Refresh token family management
@@ -67,10 +70,10 @@ def make_refresh_token_family(user_id: str) -> tuple[str, str]:
             "sub": user_id,
             "family_id": family_id,
             "iat": datetime.now(timezone.utc),
-            "exp": datetime.now(timezone.utc) + timedelta(days=30),
+            "exp": datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_days),
         },
-        secrets.token_urlsafe(32),
-        algorithm="HS256",
+        settings.jwt_secret,
+        algorithm=settings.jwt_algorithm,
     )
     return token, family_id
 
@@ -79,10 +82,10 @@ def refresh_token_valid(token: str, family_id: str) -> bool:
     """Heuristic: decode and check family_id + revocation status."""
     try:
         payload = jwt_handler.decode(
-            token, secrets.token_urlsafe(32), algorithms=["HS256"]
+            token, settings.jwt_secret, algorithms=[settings.jwt_algorithm]
         )
         return payload.get("family_id") == family_id
-    except Exception:
+    except JWTError:
         return False
 
 
@@ -115,6 +118,6 @@ def log_audit(actor_user_id: str, action: str, entity: str | None = None,
 
 # Export rate limiter instance
 login_rate_limiter = RateLimiter(
-    max_calls=10,  # will be overridden by settings in production
-    window_seconds=900,
+    max_calls=settings.login_rate_limit,
+    window_seconds=settings.login_rate_window_seconds,
 )

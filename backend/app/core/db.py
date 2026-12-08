@@ -16,10 +16,12 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, create_async_engin
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session
 from sqlalchemy.orm import sessionmaker
 
+from app.core.config import settings
+
 # ---------------------------------------------------------------------
 # Engine creation
 # ---------------------------------------------------------------------
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://agora:agora@localhost:5432/agora")
+DATABASE_URL = str(settings.database_url)
 
 _async_engine: AsyncEngine | None = None
 
@@ -131,7 +133,8 @@ async def run_migrations(migration_dir: str = "./backend/db/migrations") -> None
     async with engine.begin() as conn:
         for f in files:
             path = _os.path.join(migration_dir, f)
-            sql = _os.path.read_file(path)
+            with open(path, encoding="utf-8") as handle:
+                sql = handle.read()
             # Split on semicolons but keep them grouped sensibly
             statements = [s.strip() for s in sql.split(";") if s.strip()]
             for stmt in statements:

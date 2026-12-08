@@ -1,21 +1,23 @@
 # Agora
 
-A school portal for Nigerian universities. Each role gets its own interface:
-students and lecturers on mobile/desktop, administrators on the web.
+Agora is an academic platform: a school portal, an Office suite, a FastAPI
+backend and a Flutter mobile shell.
 
-**Current status: Phase 1 — Foundation (auth, RBAC, schema, shells).**
+**This checkout is the platform workspace (branch `server`).** It hosts the
+backend, the standalone Office editor, the conversion engine and the mobile
+shell. The portal itself is a separate deployable on the `main` branch and
+embeds Office through an adapter.
 
-| Phase | Module | Status |
-|---|---|---|
-| 1 | Foundation: schema, auth, RBAC, student/lecturer shells | ✅ built, tested |
-| 2 | Document hosting + calendar | next |
-| 3 | Attendance (full roll, QR + geofence, exports) | planned |
-| 4 | Geolocator, meeting requests, private messaging | planned |
-| 5 | Notifications + 6:30 AM digest | planned |
-| 6 | Timetable upload + AI extraction | planned |
-| 7 | Study companion (RAG) | planned |
-| 8 | Class follow-up + lecturer insights | planned |
-| 9 | Lecturer office suite + word processor | planned |
+Start with [ARCHITECTURE.md](ARCHITECTURE.md) for the module and adapter
+contract.
+
+| Area | Status |
+|---|---|
+| Auth, RBAC, PostgreSQL schema, seed data | built |
+| Office editor (Documents, Sheets, Slides) + engine | built |
+| Portal (separate deployable, attendance, Office embed) | shipped on `main` |
+| Academics, admin, attendance, messaging, notifications, AI API modules | planned; manifests registered |
+| Flutter mobile shell | planned |
 
 ---
 
@@ -36,10 +38,15 @@ students and lecturers on mobile/desktop, administrators on the web.
   - Admin endpoints: list/create/deactivate users, read audit log.
 - **Seed script**: 1 department, 3 courses, 2 lecturers, 40 students, registrations,
   2 class reps, 1 admin. Every screen is demoable.
-- **Tests**: auth/RBAC, refresh rotation, geofence (haversine + polygon), attendance
-  percentage/at-risk logic. Run without Docker (SQLite in-memory).
-- **Flutter app** (one codebase, two entry experiences) with portal-aware login and
-  student/lecturer home shells. Lightweight: no images on first paint, cached session.
+- **Gateway tests**: route mounting, planned-module isolation and adapter
+  registration. They do not need Docker or Postgres.
+- **Office editor** (`agora-office/`): Documents (TipTap), Sheets (custom formula
+  engine), Slides (presenter mode), each a code-split module behind the module
+  gateway. Local storage or the API repository, selected by adaptation.
+- **Office engine** (`office-engine/`): stateless FastAPI conversion service with
+  native XLSX/PPTX and capability-gated ODF/PDF conversion.
+- **Mobile** (`mobile/`): placeholder for the Flutter student/lecturer shell;
+  the target feature-module layout is documented in `mobile/README.md`.
 
 ## Stack choice (short)
 
@@ -71,16 +78,24 @@ separate entry points (`StudentApp` / `LecturerApp`) sharing models and the API 
 cd "C:\Users\Mike Edeimu\OneDrive\Belgeler\agora suite"
 Copy-Item .env.example .env
 
-# 1. Start Postgres + Redis + API (Docker)
-docker compose up --build -d
+# 1. Backend (fastest loop)
+cd backend
+pip install -e ".[dev]"
+python -c "import asyncio; from app.core.db import run_migrations; asyncio.run(run_migrations('db/migrations'))"
+python -m app.seed
+uvicorn app.main:app --reload
 
-# 2. Apply migrations + seed (runs automatically in the container too)
-docker compose exec api python -m app.db.migrate
-docker compose exec api python -m app.seed
-
-# 3. API docs
+# 2. API docs
 start http://localhost:8000/docs
+
+# 3. Office editor
+cd ..\agora-office
+npm install
+npm run dev
 ```
+
+A `docker-compose.yml` is not part of this branch; the backend `Dockerfile`
+and `office-engine/Dockerfile` are the deployment inputs.
 
 Demo accounts (password for every seeded account: `AgoraDemo123!`):
 
@@ -104,8 +119,8 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
-Copy-Item ..\.env.example ..\.env   # edit DATABASE_URL
-python -m app.db.migrate
+Copy-Item ..\.env.example .env      # edit DATABASE_URL
+python -c "import asyncio; from app.core.db import run_migrations; asyncio.run(run_migrations('db/migrations'))"
 python -m app.seed
 uvicorn app.main:app --reload
 ```
@@ -118,7 +133,8 @@ pip install -e ".[dev]"
 pytest -q
 ```
 
-Tests use in-memory SQLite and do not need Docker or Postgres.
+The gateway tests check route mounting, planned-module isolation and adapter
+registration. They do not need Docker or Postgres.
 
 ### Agora Office UI + engine
 
@@ -131,25 +147,16 @@ cd "..\office-engine"; pip install -r requirements.txt; .\start-engine.bat
 ```
 
 Native XLSX/PPTX import-export works without an office binary. Document
-conversion needs Apache OpenOffice or LibreOffice installed (or the Docker
-profile: `docker compose --profile office up -d office-engine`).
+conversion needs Apache OpenOffice or LibreOffice installed.
 See `docs/openoffice-assessment.md` for why the engine is used instead of
 porting the C++/UNO suite.
 
-### Flutter app
+### Mobile app (planned)
 
-```powershell
-cd mobile
-flutter pub get
-flutter run -d windows          # or an Android emulator/device
-# Point at a physical/LAN backend:
-flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000
-```
-
-Android emulator default is `http://10.0.2.2:8000`; desktop default is
-`http://localhost:8000`. Cleartext HTTP is allowed in debug only (see
-`android/app/src/debug/AndroidManifest.xml` once the Flutter platform folders are generated
-with `flutter create .`).
+`mobile/` currently contains only the placeholder `lib/` tree. The target
+Flutter module layout, gateway and API contract are documented in
+`mobile/README.md`; `flutter create .` will generate the platform folders when
+implementation starts.
 
 ---
 
@@ -157,35 +164,55 @@ with `flutter create .`).
 
 ```
 agora suite/
+├─ agora-office/                 React Office editor (Documents, Sheets, Slides)
+│  ├─ src/
+│  │  ├─ App.tsx                 thin shell; resolves home/editor from the registry
+│  │  ├─ core/gateway/           module registry, adapter gateway, defaults
+│  │  ├─ modules/                dashboard, documents, sheets, slides manifests
+│  │  ├─ components/icons.tsx
+│  │  ├─ lib/                    engine client, formula, storage, fonts, repository
+│  │  └─ types.ts
+│  ├─ playtest*.cjs              browser checks
+│  └─ dist/                      production build
 ├─ backend/
 │  ├─ app/
-│  │  ├─ core/           config, security, RBAC, rate limit, errors
-│  │  ├─ db/             engine, Base, migration runner
-│  │  ├─ models/         SQLAlchemy models for implemented modules
+│  │  ├─ core/
+│  │  │  ├─ gateway/             module registry, adapter gateway, defaults
+│  │  │  ├─ config.py            settings (reads backend/.env)
+│  │  │  ├─ db.py                async engine, Base, lifespan
+│  │  │  ├─ security.py          JWT, hashing, rate limiting
+│  │  │  └─ ai_config.py         model prompts and limits
 │  │  ├─ modules/
-│  │  │  ├─ auth/        login portals, refresh rotation, /me
-│  │  │  ├─ academics/   courses, rosters (student/lecturer/admin scoped)
-│  │  │  ├─ admin/       user management, audit log
-│  │  │  └─ attendance/  pure logic: percentage, at-risk, geofence
-│  │  ├─ api/deps.py     authentication + permission dependencies
-│  │  ├─ main.py
-│  │  └─ seed.py
-│  ├─ db/migrations/     canonical SQL migrations
-│  └─ tests/
-├─ mobile/               Flutter (student + lecturer entry points)
-├─ agora-office/         React office suite (Documents, Sheets, Slides)
-├─ office-engine/        FastAPI + headless OpenOffice/LibreOffice engine
-├─ docs/                 architecture, ER diagram, API, OpenOffice assessment
-├─ docker-compose.yml
+│  │  │  ├─ auth/                router + manifest (active)
+│  │  │  ├─ office/              router + manifest (active)
+│  │  │  └─ <planned>/           manifest only; mounts nothing
+│  │  ├─ api/v1.py               gateway-mounted v1 router
+│  │  ├─ models.py               SQLAlchemy models
+│  │  ├─ seed.py
+│  │  └─ main.py                 app assembly only
+│  ├─ db/migrations/             canonical SQL migrations
+│  └─ tests/                     gateway contract tests
+├─ office-engine/                FastAPI + headless OpenOffice/LibreOffice
+├─ mobile/                       Flutter shell placeholder
+├─ docs/                         roadmap, OpenOffice assessment, scaling
+├─ ARCHITECTURE.md
 └─ .env.example
 ```
 
 ## Module contract
 
-Each backend module is a folder with `router.py` (HTTP only), `service.py` (rules and
-ownership checks), `schemas.py` (Pydantic I/O). Modules never import another module's
-router. Cross-module reads go through the shared models or a service function. This keeps
-administration, clearance, and marketplace independently deployable later.
+The full contract, tables and recipes are in [ARCHITECTURE.md](ARCHITECTURE.md).
+In short:
+
+- Office features are `src/modules/<id>/module.ts` manifests. The shell resolves
+  the home screen and editor from `moduleGateway`; editors stay code-split.
+- API features are `app/modules/<id>/module.py` manifests. Routers define no
+  prefix, the manifest owns it, and `app/api/v1.py` mounts the active modules.
+- External capabilities are adapters: `repository`, `engine`, `api`, `storage`
+  in Office; `database`, `ai`, `office-engine`, `storage` in the API. Highest
+  priority wins, and each module declares the adapters it requires.
+- Adding a feature is one folder plus one registration line. Planned modules
+  register their contract but mount nothing until their status changes.
 
 ## Security notes (NDPA)
 
@@ -196,4 +223,5 @@ administration, clearance, and marketplace independently deployable later.
 - Student PII is never sent to the AI provider; prompts use opaque course/document IDs.
 - Delete requests cascade personal rows and anonymise audit references (Phase 5 retention job).
 
-See `docs/architecture.md`, `docs/er-diagram.md`, and `docs/api.md`.
+See [ARCHITECTURE.md](ARCHITECTURE.md), `docs/scalability-and-upgrade-path.md`,
+and `docs/agora-office-ms-office-roadmap.md`.

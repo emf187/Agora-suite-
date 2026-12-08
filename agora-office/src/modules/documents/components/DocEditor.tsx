@@ -1,14 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { EditorContent, useEditor } from '@tiptap/react'
 import type { Editor, JSONContent } from '@tiptap/core'
-import { Icon } from '../icons'
-import type { DocData, DocSettings, OfficeFile, SaveState } from '../../types'
-import { download } from '../../lib/storage'
-import { downloadBlob, htmlFileTo, importDocumentToHtml } from '../../lib/engine'
-import type { EngineHealth } from '../../lib/engine'
-import { fontGroups } from '../../lib/fonts'
+import { Icon } from '../../../components/icons'
+import type { DocData, DocSettings, OfficeFile, SaveState } from '../../../types'
+import { download } from '../../../lib/storage'
+import type { EngineHealth } from '../../../lib/engine'
+import { fontGroups } from '../../../lib/fonts'
+import { adapterGateway, type EngineAdapter } from '../../../core/gateway'
 import { buildDocExtensions } from './editor/config'
 import { collectHeadings, countNodes, replaceTextInDoc } from './editor/doc-json'
+
+const engineService = adapterGateway.require<EngineAdapter>('engine')
 
 interface Props {
   file: OfficeFile
@@ -363,7 +365,7 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
         html = await selected.text()
       } else if (engine?.engine.available) {
         toast(`Converting with ${engine.engine.name}…`)
-        html = await importDocumentToHtml(selected)
+        html = await engineService.importDocumentToHtml(selected)
       } else {
         toast('DOCX/ODT import needs the OpenOffice engine. Open “Engine” in the dashboard header.')
         return
@@ -391,8 +393,8 @@ export function DocEditor({ file, saveState, engine, onChange, onBack, onRename,
   blockquote { border-left: 2pt solid #7A1F1F; padding-left: 10pt; color: #555; }
   img { max-width: 100%; }
 </style></head><body>${editor.getHTML()}</body></html>`
-      const blob = await htmlFileTo(styled, file.name, target)
-      downloadBlob(`${file.name}.${target}`, blob)
+      const blob = await engineService.htmlFile(styled, file.name, target)
+      engineService.download(`${file.name}.${target}`, blob)
       toast(`${target.toUpperCase()} exported with ${engine.engine.name}`)
     } catch (error) {
       toast(error instanceof Error ? error.message : 'Export failed')

@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Icon } from '../icons'
+import { Icon } from '../../../components/icons'
 import type {
   OfficeFile, SaveState, Slide, SlideElement, SlideShape, SlidesData, SlideTransition, Theme,
-} from '../../types'
-import { download, uid } from '../../lib/storage'
-import { fontGroups, fontStack } from '../../lib/fonts'
-import {
-  convertDocument, downloadBlob, exportPresentation, importPresentation,
-} from '../../lib/engine'
-import type { EngineHealth } from '../../lib/engine'
+} from '../../../types'
+import { download, uid } from '../../../lib/storage'
+import { fontGroups, fontStack } from '../../../lib/fonts'
+import type { EngineHealth } from '../../../lib/engine'
+import { adapterGateway, type EngineAdapter } from '../../../core/gateway'
+
+const engineService = adapterGateway.require<EngineAdapter>('engine')
 
 interface Props {
   file: OfficeFile
@@ -422,8 +422,8 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
     setExporting(true)
     try {
       toast('Building editable PPTX…')
-      const blob = await exportPresentation(data, file.name)
-      downloadBlob(`${file.name}.pptx`, blob)
+      const blob = await engineService.exportPresentation(data, file.name)
+      engineService.download(`${file.name}.pptx`, blob)
       toast('PPTX exported (text, shapes, images and notes)')
     } catch (error) {
       toast(error instanceof Error ? error.message : 'PPTX export failed')
@@ -440,7 +440,7 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
     try {
       if (lower.endsWith('.pptx')) {
         if (!engine) { toast('PPTX import needs the Agora Office Engine service on port 8100'); return }
-        const deck = await importPresentation(selected)
+        const deck = await engineService.importPresentation(selected)
         commit(deck.slides, deck.theme ?? 'paper')
         setCurrent(0)
         setSelectedId(null)
@@ -454,11 +454,11 @@ export function SlidesEditor({ file, saveState, engine, onChange, onBack, onRena
           return
         }
         toast('Converting ODP with ' + engine.engine.name + '…')
-        const blob = await convertDocument(selected, 'pptx')
+        const blob = await engineService.convert(selected, 'pptx')
         const converted = new File([blob], selected.name.replace(/\.odp$/i, '.pptx'), {
           type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
         })
-        const deck = await importPresentation(converted)
+        const deck = await engineService.importPresentation(converted)
         commit(deck.slides, deck.theme ?? 'paper')
         setCurrent(0)
         setSelectedId(null)

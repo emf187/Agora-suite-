@@ -1,27 +1,20 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Dashboard } from './components/Dashboard'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { Icon } from './components/icons'
-
-// Editors are code-split: the dashboard and each editor load on demand, so a
-// slow connection only pays for what the user actually opens (Tiptap stays in
-// the document chunk, not the initial dashboard bundle).
-const DocEditor = lazy(() =>
-  import('./components/documents/DocEditor').then((m) => ({ default: m.DocEditor })),
-)
-const SheetEditor = lazy(() =>
-  import('./components/sheets/SheetEditor').then((m) => ({ default: m.SheetEditor })),
-)
-const SlidesEditor = lazy(() =>
-  import('./components/slides/SlidesEditor').then((m) => ({ default: m.SlidesEditor })),
-)
 import { newAttendanceSheet, newFile, uid } from './lib/storage'
-import { getRepository } from './lib/repository'
 import { parseCSV, coordsToRef } from './lib/formula'
-import {
-  convertDocument, fetchEngineHealth, importDocumentToHtml, importPresentation, importWorkbook,
-} from './lib/engine'
 import type { EngineHealth } from './lib/engine'
 import type { DocData, FileKind, OfficeFile, SaveState, SheetData, SlidesData } from './types'
+import {
+  adapterGateway,
+  moduleGateway,
+  type EngineAdapter,
+  type RepositoryAdapter,
+} from './core/gateway'
+import './modules'
+
+const repository = adapterGateway.require<RepositoryAdapter>('repository')
+const engineService = adapterGateway.require<EngineAdapter>('engine')
+const Home = moduleGateway.home()
 
 export default function App() {
   // The portal passes the signed-in lecturer's name on the embed URL so the
@@ -39,9 +32,10 @@ export default function App() {
   const saveTimer = useRef<number | undefined>(undefined)
 
   const openFile = openId ? files.find((f) => f.id === openId) ?? null : null
+  const Editor = openFile ? moduleGateway.editorFor(openFile.kind) : null
 
   async function refreshEngine() {
-    const health = await fetchEngineHealth()
+    const health = await engineService.health()
     setEngine(health)
     setEngineChecked(true)
     return health
@@ -56,7 +50,7 @@ export default function App() {
   // Hydrate from the storage repository (localStorage now, API later).
   useEffect(() => {
     let alive = true
-    void getRepository()
+    void repository
       .load()
       .then((loaded) => {
         if (!alive) return
@@ -82,7 +76,7 @@ export default function App() {
 
   function persist(next: OfficeFile[]) {
     setFiles(next)
-    void getRepository().save(next).catch((error) => console.error('Agora: save failed', error))
+    void repository.save(next).catch((error) => console.error('Agora: save failed', error))
   }
 
   function create(kind: FileKind) {
@@ -90,7 +84,7 @@ export default function App() {
     persist([file, ...files])
     setOpenId(file.id)
     setSaveState('saved')
-    toast(`${kind === 'doc' ? 'Document' : kind === 'sheet' ? 'Spreadsheet' : 'Presentation'} created`)
+    toast(`${moduleGateway.forKind(kind)?.name ?? 'File'} created`)
   }
 
   function createAttendance() {
@@ -116,7 +110,7 @@ export default function App() {
       )
       window.clearTimeout(saveTimer.current)
       saveTimer.current = window.setTimeout(() => {
-        void getRepository().save(next).catch((error) => console.error('Agora: save failed', error))
+        void repository.save(next).catch((error) => console.error('Agora: save failed', error))
         setSaveState('saved')
       }, 500)
       return next
@@ -125,7 +119,7 @@ export default function App() {
 
   function backToDashboard() {
     window.clearTimeout(saveTimer.current)
-    void getRepository().save(files).catch((error) => console.error('Agora: save failed', error))
+    void repository.save(files).catch((error) => console.error('Agora: save failed', error))
     setSaveState('saved')
     setOpenId(null)
   }
@@ -231,7 +225,7 @@ export default function App() {
           return
         }
         toast('Converting with ' + engine.engine.name + '…')
-        const html = await importDocumentToHtml(file)
+        const html = await engineService.importDocumentToHtml(file)
         const doc = newFile('doc', stem)
         doc.data = { html: sanitizeImportedHtml(html) }
         openNew(doc, `${engine.engine.name} imported this document`)
@@ -242,7 +236,7 @@ export default function App() {
           toast('XLSX import needs the Agora Office Engine service on port 8100.')
           return
         }
-        const workbook = await importWorkbook(file)
+        const workbook = await engineService.importWorkbook(file)
         const sheet = newFile('sheet', stem)
         sheet.data = { sheets: workbook.sheets, activeSheet: workbook.activeSheet ?? 0 }
         openNew(sheet, `Imported ${workbook.sheets.length} sheet${workbook.sheets.length === 1 ? '' : 's'} from XLSX`)
@@ -253,7 +247,7 @@ export default function App() {
           toast('ODS import needs the OpenOffice engine. Open “Engine” for setup.')
           return
         }
-        const csvBlob = await convertDocument(file, 'csv')
+        const csvBlob = await engineService.convert(file, 'csv')
         const rows = parseCSV(await csvBlob.text())
         const sheet = newFile('sheet', stem)
         sheet.data = { sheets: [rowsToTab(rows, stem)], activeSheet: 0 }
@@ -265,7 +259,7 @@ export default function App() {
           toast('PPTX import needs the Agora Office Engine service on port 8100.')
           return
         }
-        const deck = await importPresentation(file)
+        const deck = await engineService.importPresentation(file)
         const presentation = newFile('slides', deck.name || stem)
         presentation.data = { slides: deck.slides, theme: deck.theme ?? 'paper' }
         openNew(presentation, `Imported ${deck.slides.length} slides from PPTX`)
@@ -281,28 +275,9 @@ export default function App() {
     }
   }
 
-  function renderEditor() {
-    if (!openFile) return null
-    const common = {
-      file: openFile,
-      saveState,
-      engine,
-      onBack: backToDashboard,
-      onRename: (name: string) => renameFile(openFile.id, name),
-      toast,
-    }
-    if (openFile.kind === 'doc') {
-      return <DocEditor key={openFile.id} {...common} onChange={updateOpenFile} />
-    }
-    if (openFile.kind === 'sheet') {
-      return <SheetEditor key={openFile.id} {...common} onChange={updateOpenFile} />
-    }
-    return <SlidesEditor key={openFile.id} {...common} onChange={updateOpenFile} />
-  }
-
   return (
     <>
-      {openFile ? (
+      {openFile && Editor ? (
         <Suspense
           fallback={
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh', color: 'var(--muted)', fontSize: 14 }}>
@@ -310,10 +285,19 @@ export default function App() {
             </div>
           }
         >
-          {renderEditor()}
+          <Editor
+            key={openFile.id}
+            file={openFile}
+            saveState={saveState}
+            engine={engine}
+            onChange={updateOpenFile}
+            onBack={backToDashboard}
+            onRename={(name) => renameFile(openFile.id, name)}
+            toast={toast}
+          />
         </Suspense>
-      ) : (
-        <Dashboard
+      ) : Home ? (
+        <Home
           files={files}
           viewerName={viewerName}
           engine={engine}
@@ -329,7 +313,7 @@ export default function App() {
           onImportFile={importFile}
           toast={toast}
         />
-      )}
+      ) : null}
 
       {toastMsg && (
         <div className="toast" role="status" aria-live="polite">

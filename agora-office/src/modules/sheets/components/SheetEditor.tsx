@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Icon } from '../icons'
+import { Icon } from '../../../components/icons'
 import type {
   ConditionalOp, ConditionalRule, Merge, OfficeFile, SaveState, SheetData, SheetStyle, SheetTab,
-} from '../../types'
+} from '../../../types'
 import {
   coordsToRef, evaluateSheet, formatValue, indexToCol, parseCSV, refToCoords, shiftFormula, toCSV,
-} from '../../lib/formula'
-import { download, uid } from '../../lib/storage'
-import {
-  downloadBlob, exportSheetAsOds, exportWorkbook, importSpreadsheetCsv, importWorkbook,
-} from '../../lib/engine'
-import type { EngineHealth } from '../../lib/engine'
+} from '../../../lib/formula'
+import { download, uid } from '../../../lib/storage'
+import type { EngineHealth } from '../../../lib/engine'
+import { adapterGateway, type EngineAdapter } from '../../../core/gateway'
+
+const engineService = adapterGateway.require<EngineAdapter>('engine')
 
 interface Props {
   file: OfficeFile
@@ -618,8 +618,8 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
     if (!engine) { toast('XLSX export needs the Agora Office Engine service on port 8100'); return }
     try {
       toast('Building XLSX…')
-      const blob = await exportWorkbook(data, file.name)
-      downloadBlob(`${file.name}.xlsx`, blob)
+      const blob = await engineService.exportWorkbook(data, file.name)
+      engineService.download(`${file.name}.xlsx`, blob)
       toast('XLSX exported (formulas, styles and merges preserved)')
     } catch (error) {
       toast(error instanceof Error ? error.message : 'XLSX export failed')
@@ -631,8 +631,8 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
     if (!engine?.engine.available) { toast('ODS export needs the OpenOffice engine'); return }
     try {
       toast('Converting to ODS…')
-      const blob = await exportSheetAsOds(currentCsv(), file.name)
-      downloadBlob(`${file.name}.ods`, blob)
+      const blob = await engineService.exportSheetAsOds(currentCsv(), file.name)
+      engineService.download(`${file.name}.ods`, blob)
       toast('ODS exported (values only through CSV conversion)')
     } catch (error) {
       toast(error instanceof Error ? error.message : 'ODS export failed')
@@ -671,7 +671,7 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
     try {
       if (lower.endsWith('.xlsx')) {
         if (!engine) { toast('XLSX import needs the Agora Office Engine service'); return }
-        const workbook = await importWorkbook(f)
+        const workbook = await engineService.importWorkbook(f)
         onChange({ ...data, sheets: workbook.sheets, activeSheet: workbook.activeSheet ?? 0 })
         setActive(workbook.activeSheet ?? 0)
         toast(`Imported ${workbook.sheets.length} sheet${workbook.sheets.length === 1 ? '' : 's'} from XLSX`)
@@ -679,7 +679,7 @@ export function SheetEditor({ file, saveState, engine, onChange, onBack, onRenam
       }
       if (lower.endsWith('.ods')) {
         if (!engine?.engine.available) { toast('ODS import needs the OpenOffice engine'); return }
-        const text = await importSpreadsheetCsv(f)
+        const text = await engineService.importSpreadsheetCsv(f)
         importRowsIntoCurrentTab(parseCSV(text), 'ODS values')
         return
       }

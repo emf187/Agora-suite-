@@ -3,23 +3,29 @@ Agora — Office module.
 
 Provides file storage endpoints mounted at /api/v1/office.
 - GET /api/v1/office/files — list files for the authenticated user/lecturer
-- PUT /api/v1/office/files — save or update a file (payload: { name, content, type, courseId, week, visibility })
+- PUT /api/v1/office/files — save or update a file
 - DELETE /api/v1/office/files/{fileId} — delete a file
+- GET /api/v1/office/engine — report the Office conversion engine via the
+  adapter gateway
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+import asyncio
+import json
+import urllib.request
+
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select, func
+from sqlalchemy import func
 
 from app.core.db import get_session
-from app.core.security import decode_access_token, Settings
-from app.models import Users, Documents, DocumentVersions, DocumentChunks, OfficeDocuments, OfficeDocumentVersions
-from app.core.config import settings
+from app.core.security import decode_access_token
+from app.models import Users, OfficeDocuments, OfficeDocumentVersions
+from app.core.gateway import adapter_gateway
 
-router = APIRouter(prefix="/v1/office", tags=["Office"])
+router = APIRouter(tags=["Office"])
 
 
-def _get_user_from_token(db: AsyncSession, token: str) -> Users:
+async def _get_user_from_token(db: AsyncSession, token: str) -> Users:
     """Decode the JWT access token and return the user row, or raise 401."""
     try:
         payload = decode_access_token(token)
@@ -40,7 +46,7 @@ def _get_user_from_token(db: AsyncSession, token: str) -> Users:
 @router.get("/files", summary="List office files for the lecturer")
 async def list_files(
     db: AsyncSession = Depends(get_session),
-    authorization: str | None = None,
+    authorization: str | None = Header(default=None, alias="Authorization"),
 ):
     """Return files created / uploaded by the authenticated lecturer."""
     # If no auth header, return empty list (for LocalRepository fallback)
@@ -48,7 +54,7 @@ async def list_files(
         return []
 
     token = authorization.split(" ", 1)[1]
-    user = _get_user_from_token(db, token)
+    user = await _get_user_from_token(db, token)
 
     # List office documents uploaded by this user
     result = await db.execute(
@@ -75,9 +81,9 @@ async def list_files(
 async def save_file(
     payload: dict,
     db: AsyncSession = Depends(get_session),
-    authorization: str | None = None,
+    authorization: str | None = Header(default=None, alias="Authorization"),
 ):
-    """Persist a office document (Tiptap JSON or derived content).
+    """Persist an office document (Tiptap JSON or derived content).
 
     Expected payload:
     {
@@ -96,7 +102,7 @@ async def save_file(
         )
 
     token = authorization.split(" ", 1)[1]
-    user = _get_user_from_token(db, token)
+    user = await _get_user_from_token(db, token)
 
     name: str = payload.get("name") or "Untitled"
     content: str = payload.get("content") or ""
@@ -107,7 +113,6 @@ async def save_file(
 
     # Upsert: if a document with same name+type+course exists, update it;
     # otherwise create a new one.
-    # We use a simple approach: check for existing by (uploaded_by, title, course_id)
     existing = await db.execute(
         OfficeDocuments.__table__.select()
         .where(
@@ -120,7 +125,6 @@ async def save_file(
     import uuid as _uuid
 
     if row:
-        # Update existing
         await db.execute(
             OfficeDocuments.__table__.update()
             .where(OfficeDocuments.c.id == row.id)
@@ -135,7 +139,6 @@ async def save_file(
         )
         doc_id = row.id
     else:
-        # Create new
         new_doc = OfficeDocuments(
             id=_uuid.uuid4(),
             uploaded_by=user.id,
@@ -151,9 +154,6 @@ async def save_file(
         db.add(new_doc)
         await db.flush()
         doc_id = new_doc.id
-
-        # Store a version row
-        from sqlalchemy import inspect as _inspect
 
         dv = OfficeDocumentVersions(
             document_id=new_doc.id,
@@ -174,7 +174,7 @@ async def save_file(
 async def delete_file(
     file_id: str,
     db: AsyncSession = Depends(get_session),
-    authorization: str | None = None,
+    authorization: str | None = Header(default=None, alias="Authorization"),
 ):
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(
@@ -183,17 +183,52 @@ async def delete_file(
         )
 
     token = authorization.split(" ", 1)[1]
-    user = _get_user_from_token(db, token)
+    user = await _get_user_from_token(db, token)
 
-    # Delete the office document + versions + chunks
     await db.execute(
         OfficeDocumentVersions.__table__.delete().where(
-            OfficeDocumentVersions.c.document_id == file_id
+            OfficeDocumentVersions.c.document_id == file_id,
+            OfficeDocumentVersions.c.uploaded_by == user.id,
         )
     )
     await db.execute(
-        OfficeDocuments.__table__.delete().where(OfficeDocuments.c.id == file_id)
+        OfficeDocuments.__table__.delete().where(
+            OfficeDocuments.c.id == file_id,
+            OfficeDocuments.c.uploaded_by == user.id,
+        )
     )
-    # Note: DocumentChunks have ondelete=CASCADE from models.py
     await db.commit()
     return {"deleted": True, "file_id": file_id}
+
+
+def _read_engine_health(url: str, timeout_seconds: int) -> dict:
+    with urllib.request.urlopen(f"{url}/health", timeout=timeout_seconds) as response:
+        return json.loads(response.read().decode("utf-8"))
+
+
+@router.get("/engine", summary="Report the Office conversion engine")
+async def engine_health():
+    """Ask the highest-priority `office-engine` adapter for its health.
+
+    The Office UI can use this instead of talking to the engine host directly,
+    so deployments can move the engine behind the API without changing the app.
+    """
+    adapter = adapter_gateway.require("office-engine")
+    try:
+        payload = await asyncio.to_thread(
+            _read_engine_health, adapter.url, adapter.timeout_seconds
+        )
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "engine": adapter.url,
+                "error": str(exc),
+                "hint": "Start the Office engine (office-engine/start-engine.bat) "
+                "or register a different office-engine adapter.",
+            },
+        ) from exc
+
+    # Same shape as the engine's /health, so the Office client can point at this
+    # endpoint instead of a hard-coded engine host.
+    return {**payload, "url": adapter.url}

@@ -4,14 +4,24 @@ All modules import from here; no circular deps.
 """
 from pydantic import BaseModel, Field, PostgresDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pathlib import Path
 from typing import Optional
 import os
+
+# `backend/.env` regardless of the process working directory.
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 # ---------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file="backend/.env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(
+        env_file=ENV_FILE,
+        env_file_encoding="utf-8",
+        # The suite `.env` also carries keys for the Office engine and other
+        # services; the API only validates the keys it declares.
+        extra="ignore",
+    )
 
     app_env: str = "dev"
     app_name: str = "Agora API"

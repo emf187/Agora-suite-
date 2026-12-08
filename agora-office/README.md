@@ -22,14 +22,29 @@ Open **http://localhost:5173**. Engine status appears in the dashboard header.
 
 ## Architecture
 
+The shell is a thin registry consumer. Each editor is an independent module;
+storage and conversion are adapters, never direct feature dependencies.
+
 ```
-React editors (live editing, autosave, design system)
-        │ HTTP :8100
-        ▼
-office-engine (FastAPI)
-        ├── soffice --headless (AOO/LibreOffice): DOCX/ODT/PDF/ODF conversion
-        └── native openpyxl/python-pptx: XLSX + PPTX import/export
+App.tsx (shell)
+   │ moduleGateway.home() / editorFor(kind)
+   ▼
+src/modules/{dashboard,documents,sheets,slides}/module.ts
+   │ adapterGateway.require('repository' | 'engine' | ...)
+   ▼
+repository (localStorage | Agora API)        engine (HTTP :8100)
+                                              ├─ soffice --headless (AOO/LibreOffice)
+                                              └─ openpyxl/python-pptx (native OOXML)
 ```
+
+- `src/core/gateway/` holds `ModuleGateway`, `AdapterGateway` and the default
+  adapters. Higher adapter priority wins.
+- `src/modules/index.ts` is the only place the shell registers features.
+  `VITE_OFFICE_MODULES=a,b` can restrict a build.
+- Editors remain code-split: Dashboard, DocEditor, SheetEditor and SlidesEditor
+  are separate production chunks loaded on demand.
+- Adding a feature is a manifest in `src/modules/<id>/module.ts` plus one
+  registration line. The dashboard quick cards are derived from the registry.
 
 Apache OpenOffice is a C++/UNO/VCL desktop suite with no web build; it cannot be
 ported into this UI. It is used where it is strongest: conversion and PDF/ODF.
@@ -117,10 +132,13 @@ charts/tables on slides, collaborative presenting.
 cd agora-office
 node playtest.cjs            # 18 core checks
 node playtest-advanced.cjs   # 34 advanced editor checks
-node playtest-engine.cjs     # 10 engine integration checks
+node playtest-engine.cjs     # 10 engine integration checks (engine on :8100)
 ```
 
-All three suites pass with no browser errors. Engine service tests:
+The core and advanced suites pass. When the optional engine is not running,
+the dashboard health probe logs two expected `ERR_CONNECTION_REFUSED` console
+messages; they are not app errors and do not affect editing. Engine service
+tests:
 
 ```powershell
 cd office-engine
@@ -137,14 +155,24 @@ reports that instead of failing silently.
 ```
 agora-office/
 ├─ src/
-│  ├─ App.tsx                  file state, autosave, import routing
+│  ├─ App.tsx                  thin shell: registry-resolved home/editor
+│  ├─ core/gateway/            module registry, adapter gateway, defaults
+│  ├─ modules/
+│  │  ├─ dashboard/            home screen manifest + component
+│  │  ├─ documents/            TipTap editor manifest + component + helpers
+│  │  ├─ sheets/               workbook manifest + component
+│  │  ├─ slides/               deck manifest + component
+│  │  ├─ define.ts             manifest helper
+│  │  └─ index.ts              the single registration point
+│  ├─ components/icons.tsx
 │  ├─ index.css                design system
 │  ├─ types.ts                 OfficeFile / DocData / SheetData / SlidesData
-│  ├─ lib/
-│  │  ├─ engine.ts             engine client + capabilities
-│  │  ├─ formula.ts            tokenizer, parser, evaluator, CSV, ref shifting
-│  │  └─ storage.ts            localStorage, attendance sample, downloads
-│  └─ components/              Dashboard, DocEditor, SheetEditor, SlidesEditor
+│  └─ lib/
+│     ├─ engine.ts             engine client + capabilities
+│     ├─ repository.ts         local/API repository implementations
+│     ├─ formula.ts            tokenizer, parser, evaluator, CSV, ref shifting
+│     ├─ fonts.ts
+│     └─ storage.ts            localStorage schema, attendance sample, downloads
 ├─ playtest*.cjs               browser checks
 └─ dist/                       production build
 
@@ -161,11 +189,20 @@ docs/agora-office-ms-office-roadmap.md  source-grounded product and engineering 
 
 ## Agora integration
 
-The UI is branded for the Agora portal (lecturer identity, CSC 301/CSC 305,
-attendance workspace). This standalone build stores files in the browser. To
-connect the backend, use the `OfficeRepository` seam in `src/lib/repository.ts`
-and keep the `OfficeFile` shape. Attendance CSVs already follow the Agora export
-columns.
+- **Standalone:** `LocalRepository` persists to `localStorage` (schema v2 with
+  forward migrations), which is the default.
+- **Hosted:** set `VITE_API_URL` and the higher-priority `ApiRepository` loads
+  and saves through `GET/PUT /api/v1/office/files` using the bearer token stored
+  under `agora-office-token`.
+- **Engine discovery:** `GET /api/v1/office/engine` on the backend resolves the
+  `office-engine` adapter and probes its `/health`, so the UI does not need a
+  hard-coded engine host.
+- **Portal embed:** the portal copies this build into `public/office-app` with
+  `npm run office:sync` and resolves the embed path through its own `office`
+  adapter. The editor is unchanged by that step.
+
+Attendance CSVs already follow the Agora export columns, and the CSC 301
+sample sheet behaves exactly as before the module split.
 
 See `../docs/agora-office-ms-office-roadmap.md` for the full source audit,
 global-first architecture, and phased plan.

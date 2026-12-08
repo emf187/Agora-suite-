@@ -171,19 +171,17 @@ async def permission_required(
         PermissionsTable.__table__.select()
         .where(PermissionsTable.c.code.in_(required_codes))
     )
-    perm_ids = {row.id for row in perm_result.fetchall()}
+    perm_rows = perm_result.fetchall()
+    perm_ids = {row.id for row in perm_rows}
+    perm_code_by_id = {row.id: row.code for row in perm_rows}
 
     # Check: every required code must be in role_perms
     if not required_codes or not perm_ids.issubset(role_perms):
-        missing = [c for c in required_codes
-                   if not any(p.code == c for p in (await db.execute(
-                       PermissionsTable.__table__.select().where(
-                           PermissionsTable.c.code.in_(required_codes)
-                       )
-                   ))].all()  # fallback
+        granted = {perm_code_by_id[pid] for pid in role_perms if pid in perm_code_by_id}
+        missing = sorted(set(required_codes) - granted)
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Missing permissions: {', '.join(set(required_codes) - perm_ids)}",
+            detail=f"Missing permissions: {', '.join(missing)}",
         )
 
     return current

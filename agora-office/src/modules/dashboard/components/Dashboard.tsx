@@ -1,10 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { Icon } from './icons'
-import { formatWhen } from '../lib/storage'
-import type { EngineHealth } from '../lib/engine'
-import type { FileKind, OfficeFile } from '../types'
+import { Icon } from '../../../components/icons'
+import { formatWhen } from '../../../lib/storage'
+import type { EngineHealth } from '../../../lib/engine'
+import type { FileKind, OfficeFile } from '../../../types'
+import { moduleGateway } from '../../../core/gateway'
 
-interface Props {
+export interface DashboardProps {
   files: OfficeFile[]
   viewerName: string
   engine: EngineHealth | null
@@ -21,8 +22,8 @@ interface Props {
   toast: (message: string) => void
 }
 
-const kindLabel: Record<FileKind, string> = { doc: 'Document', sheet: 'Spreadsheet', slides: 'Presentation' }
-const kindIcon: Record<FileKind, 'doc' | 'sheet' | 'slides'> = { doc: 'doc', sheet: 'sheet', slides: 'slides' }
+const kindLabel = (kind: FileKind) => moduleGateway.forKind(kind)?.name ?? kind
+const kindIcon = (kind: FileKind) => kind
 
 function greeting() {
   const h = new Date().getHours()
@@ -40,7 +41,7 @@ function initials(name: string) {
 export function Dashboard({
   files, viewerName, onCreate, onCreateAttendance, onOpen,
   onStar, onDelete, onDuplicate, onRename, onImportFile, toast,
-}: Props) {
+}: DashboardProps) {
   const [tab, setTab] = useState<'recent' | 'starred' | 'all'>('recent')
   const [query, setQuery] = useState('')
   const [menuFor, setMenuFor] = useState<string | null>(null)
@@ -137,27 +138,27 @@ export function Dashboard({
         </section>
 
         <div className="quick-grid">
-          <button className="quick-card" style={{ ['--tint' as string]: 'var(--accent-soft)', ['--tone' as string]: 'var(--accent)' }} onClick={() => onCreate('doc')}>
-            <span className="quick-icon"><Icon name="doc" size={20} /></span>
-            <span>
-              <span className="quick-title">New document</span>
-              <span className="quick-desc">Write notes, assignments and lecture handouts.</span>
-            </span>
-          </button>
-          <button className="quick-card" style={{ ['--tint' as string]: 'var(--ok-soft)', ['--tone' as string]: 'var(--ok)' }} onClick={() => onCreate('sheet')}>
-            <span className="quick-icon"><Icon name="sheet" size={20} /></span>
-            <span>
-              <span className="quick-title">New spreadsheet</span>
-              <span className="quick-desc">Gradebooks, attendance and formulas that calculate.</span>
-            </span>
-          </button>
-          <button className="quick-card" style={{ ['--tint' as string]: 'var(--gold-soft)', ['--tone' as string]: 'var(--gold)' }} onClick={() => onCreate('slides')}>
-            <span className="quick-icon"><Icon name="slides" size={20} /></span>
-            <span>
-              <span className="quick-title">New presentation</span>
-              <span className="quick-desc">Build slides and present them full screen.</span>
-            </span>
-          </button>
+          {moduleGateway.creators().map((creator) => {
+            const kind = creator.fileKind
+            if (!kind) return null
+            return (
+              <button
+                key={creator.id}
+                className="quick-card"
+                style={{
+                  ['--tint' as string]: creator.tint ?? 'var(--accent-soft)',
+                  ['--tone' as string]: creator.tone ?? 'var(--accent)',
+                }}
+                onClick={() => onCreate(kind)}
+              >
+                <span className="quick-icon"><Icon name={kind} size={20} /></span>
+                <span>
+                  <span className="quick-title">{creator.createLabel}</span>
+                  <span className="quick-desc">{creator.createDescription}</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
 
         <div className="dash-toolbar">
@@ -203,7 +204,7 @@ export function Dashboard({
                 aria-label={`Open ${file.name}`}
               >
                 <div className="file-top">
-                  <span className={`file-icon ${file.kind}`}><Icon name={kindIcon[file.kind]} size={19} /></span>
+                  <span className={`file-icon ${file.kind}`}><Icon name={kindIcon(file.kind)} size={19} /></span>
                   <button
                     className={`star-btn ${file.starred ? 'on' : ''}`}
                     aria-label={file.starred ? 'Unstar file' : 'Star file'}
@@ -215,7 +216,7 @@ export function Dashboard({
                 <h3 className="file-name">{file.name}</h3>
                 <div className="file-meta">
                   <span>{formatWhen(file.updatedAt)}</span>
-                  <span className="kind-tag">{kindLabel[file.kind]}</span>
+                  <span className="kind-tag">{kindLabel(file.kind)}</span>
                 </div>
 
                 <div className="file-menu-btn" onClick={(e) => e.stopPropagation()}>
@@ -255,7 +256,7 @@ export function Dashboard({
         <div className="modal-backdrop" onClick={() => setRenaming(null)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h3>Rename file</h3>
-            <p>Give this {kindLabel[renaming.kind].toLowerCase()} a clear name.</p>
+            <p>Give this {kindLabel(renaming.kind).toLowerCase()} a clear name.</p>
             <input
               className="field"
               autoFocus

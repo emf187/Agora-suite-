@@ -33,7 +33,7 @@ class LoginCreds(BaseModel):
 # -----------------------------------------------------------------
 # Router
 # -----------------------------------------------------------------
-router = APIRouter(prefix="/auth", tags=["Authentication"])
+router = APIRouter(tags=["Authentication"])
 
 # -----------------------------------------------------------------
 # Helper: extract client IP from the incoming FastAPI request
