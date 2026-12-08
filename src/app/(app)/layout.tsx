@@ -69,14 +69,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             <Suspense fallback={<div className="h-14 border-b border-line bg-surface" />}>
               <Topbar onOpenNav={() => setNavOpen(true)} />
             </Suspense>
-            <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-6 lg:px-8 xl:px-10">
+            <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 pb-10 sm:px-6 lg:px-8 xl:px-10">
               {children}
             </main>
-            <footer className="mx-auto w-full max-w-[1400px] px-4 pb-8 pt-2 sm:px-6 lg:px-8 xl:px-10">
-              <p className="text-[11.5px] leading-relaxed text-ink-faint">
-                Agora · one organised workspace for every course, role and campus.
-              </p>
-            </footer>
           </div>
         </div>
       </FreshGate>

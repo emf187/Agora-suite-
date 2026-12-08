@@ -131,7 +131,7 @@ export function HodDashboard() {
               <span className="relative inline-flex size-2 rounded-full bg-success" />
             </span>
             <p className="text-[13px] font-medium text-ink">
-              {stats.liveSessions} attendance check-in window{stats.liveSessions === 1 ? " is" : "s are"} open right now
+              {stats.liveSessions} check-in{stats.liveSessions === 1 ? "" : "s"} open now
             </p>
             <Badge variant="success" className="ml-auto">
               live
@@ -151,7 +151,7 @@ export function HodDashboard() {
               <div className="min-w-0">
                 <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Course health</h2>
                 <p className="mt-0.5 text-[12px] text-ink-faint">
-                  Registers and student questions, watchtower style.
+                  Attendance and open questions.
                 </p>
               </div>
             </div>
@@ -229,7 +229,7 @@ export function HodDashboard() {
               <EmptyState
                 className="m-5 border-0 bg-sunken/40"
                 title="No department notices"
-                description="Post one from Announcements — every dashboard in the department picks it up."
+                description="Post one from Announcements."
               />
             ) : null}
           </div>
@@ -245,9 +245,6 @@ export function HodDashboard() {
             </span>
             <div className="min-w-0">
               <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Teaching load</h2>
-              <p className="mt-0.5 text-[12px] text-ink-faint">
-                Courses carried per lecturer, and their student question backlog.
-              </p>
             </div>
           </div>
           <Link href="/lecturers" className="text-[12.5px] font-medium text-accent hover:underline">

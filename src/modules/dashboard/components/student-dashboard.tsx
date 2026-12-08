@@ -127,7 +127,6 @@ export function StudentDashboard() {
               <EmptyState
                 className="m-5 border-0 bg-sunken/40"
                 title="No classes scheduled today"
-                description="Use the time to catch up on materials or get ahead in your planner."
               />
             ) : (
               slots.map((slot) => <TodaySlot key={slot.id} slot={slot} nowMs={now} />)
@@ -257,7 +256,7 @@ export function StudentDashboard() {
               <EmptyState
                 className="m-5 border-0 bg-sunken/40"
                 title="No group messages yet"
-                description="Your course groups and the 200-Level channel will appear here."
+                description="Your course groups and the 200-Level channel appear here."
               />
             ) : (
               groupUpdates.map(({ gid, latest }) => {

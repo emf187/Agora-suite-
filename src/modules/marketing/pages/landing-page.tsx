@@ -77,8 +77,7 @@ export default function LandingPage() {
             <br className="hidden sm:block" /> academic life.
           </h1>
           <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-ink-soft sm:text-[16px]">
-            Agora brings courses, materials, questions, assignments and department announcements
-            together — so everyone in a university can finally stop living inside group chats.
+            Courses, materials, questions and announcements — one calm place for your whole campus.
           </p>
           <div className="mt-5 flex flex-wrap items-center gap-2 text-[12.5px] text-ink-faint">
             <span className="inline-flex items-center gap-1.5">
@@ -99,7 +98,7 @@ export default function LandingPage() {
         {/* Role picker */}
         <section className="mt-10">
           <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            Start with your own space
+            Your space
           </p>
 
           {/* Custom identity entry — the "from scratch" path */}
@@ -138,26 +137,12 @@ export default function LandingPage() {
                 <p className="text-[12px] font-medium text-accent">
                   {myProfile ? "Continue as me · one tap" : "Map my own student space"}
                 </p>
-                <p className="mt-1 truncate text-[12px] text-ink-faint">
-                  {myProfile
-                    ? "Saved on this device — your details resume where you left off"
-                    : "Type your details once, get courses, timetable and an AI study companion"}
-                </p>
               </div>
             </div>
           </Card>
 
-          <div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-ink-faint">
-            <Link
-              href="/login"
-              className="font-medium text-accent hover:underline"
-            >
-              Have an access code? Sign back in — student or lecturer →
-            </Link>
-          </div>
-
           <p className="mt-8 text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            …or step into a sample role
+            Or explore a sample role
           </p>
           <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {personas.map((p) => {
@@ -184,16 +169,12 @@ export default function LandingPage() {
                         <ArrowRight className="size-4 shrink-0 text-line-strong transition-colors group-hover:text-accent" />
                       </div>
                       <p className="text-[12px] font-medium text-accent">{meta.label}</p>
-                      <p className="mt-1 truncate text-[12px] text-ink-faint">{meta.blurb}</p>
                     </div>
                   </div>
                 </Card>
               );
             })}
           </div>
-          <p className="mt-2.5 text-[12px] text-ink-faint">
-            You can switch roles anytime from the profile menu.
-          </p>
         </section>
 
       </div>

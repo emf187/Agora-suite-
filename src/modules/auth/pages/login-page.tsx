@@ -7,7 +7,8 @@ import { ArrowLeft, GraduationCap, KeyRound, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { adapterGateway, type ApiAdapter } from "@/core/gateway";
-import { Badge, Button, Card, Input, Label } from "@/components/ui/core";
+import { Button, Card, Input, Label } from "@/components/ui/core";
+import { Wordmark } from "@/components/layout/wordmark";
 import { cn } from "@/lib/utils";
 import {
   findProfile,
@@ -23,25 +24,25 @@ const TYPES: { id: AccountType; title: string; blurb: string; icon: React.Compon
   {
     id: "undergraduate",
     title: "Undergraduate",
-    blurb: "Matric number · Faculty · Department · Level · Programme",
+    blurb: "Matric · Level",
     icon: GraduationCap,
   },
   {
     id: "postgraduate",
     title: "Postgraduate",
-    blurb: "Matric number · Faculty · Department · Programme · Mode",
+    blurb: "Matric · Programme",
     icon: GraduationCap,
   },
   {
     id: "phd",
     title: "PhD",
-    blurb: "Matric number · Faculty · Department · Research area · Supervisor",
+    blurb: "Matric · Research",
     icon: UserRound,
   },
   {
     id: "lecturer",
     title: "Lecturer",
-    blurb: "Staff ID · Courses · Office Suite",
+    blurb: "Staff ID · Courses",
     icon: UserRound,
   },
 ];
@@ -193,10 +194,10 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="flex min-h-dvh flex-col items-center px-4 py-8 sm:py-14">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10">
       <div className="w-full max-w-md">
         <div className="flex items-center justify-between gap-3">
-          <Badge variant="neutral">Agora login</Badge>
+          <Wordmark link={false} />
           <Link href="/" className="text-[12px] font-medium text-ink-soft hover:text-accent">
             Home
           </Link>
@@ -237,7 +238,7 @@ export default function LoginPage() {
               Welcome back
             </h1>
             <p className="mt-2 text-[13.5px] leading-relaxed text-ink-soft">
-              Open the profile saved on this device. Your access code is on your Profile page.
+              Open your saved profile.
             </p>
 
             {activeProfile?.code ? (
@@ -331,9 +332,9 @@ export default function LoginPage() {
             <p className="mt-5 text-[12px] leading-relaxed text-ink-soft">
               New here?{" "}
               <Link href="/onboarding" className="font-medium text-accent hover:underline">
-                Create your own space
-              </Link>{" "}
-              — it takes about a minute and gives you an access code.
+                Create your space
+              </Link>
+              .
             </p>
           </>
         ) : (
@@ -447,7 +448,7 @@ export default function LoginPage() {
                 </Card>
 
                 <p className="mt-3 text-[11px] text-ink-soft">
-                  Account type is remembered on this device. Wrong-type IDs are rejected by the API.
+                  Account type is remembered on this device.
                 </p>
               </>
             )}

@@ -191,7 +191,7 @@ export function LecturerDashboard() {
           </div>
           <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:flex sm:flex-row">
             <ShellAction href="/attendance" icon={ClipboardCheck} label="Attendance" primary />
-            <ShellAction href="/office" icon={BookOpen} label="Office Suite" primary />
+            <ShellAction href="/office" icon={BookOpen} label="Office Suite" />
             <ShellAction href="/assignments?new=1" icon={ClipboardList} label="Assignment" />
             <ShellAction href="/questions" icon={HelpCircle} label="Questions" />
             <ShellAction href="/announcements" icon={Megaphone} label="Announce" />
@@ -214,7 +214,7 @@ export function LecturerDashboard() {
             <Stat icon={BookOpen} label="Courses this session" value={myCourses.length} href="/courses" />
             <Stat
               icon={HelpCircle}
-              label={`Open questions${openQuestions.length ? " — needs you" : ""}`}
+              label="Open questions"
               value={openQuestions.length}
               href="/questions"
               tone={openQuestions.length > 0 ? "warn" : "neutral"}
@@ -245,9 +245,6 @@ export function LecturerDashboard() {
                   </span>
                   <div className="min-w-0">
                     <h2 className="text-[15px] font-semibold tracking-[-0.01em]">Assignment tracker</h2>
-                    <p className="mt-0.5 text-[12px] text-ink-faint">
-                      How many students have submitted vs started, per assignment.
-                    </p>
                   </div>
                 </div>
                 <Link href="/assignments" className="text-[12.5px] font-medium text-accent hover:underline">
@@ -262,7 +259,7 @@ export function LecturerDashboard() {
                   <EmptyState
                     className="m-5 border-0 bg-sunken/40"
                     title="No assignments yet"
-                    description="Publish your first assignment from Assignments in the menu."
+                    description="Publish an assignment to get started."
                   />
                 ) : null}
               </div>
@@ -327,7 +324,7 @@ export function LecturerDashboard() {
                   <EmptyState
                     className="m-5 border-0 bg-sunken/40"
                     title="No pending requests"
-                    description="Student meeting requests addressed to you will appear here."
+                    description="Student requests will appear here."
                   />
                 ) : null}
               </div>
@@ -346,9 +343,6 @@ export function LecturerDashboard() {
                     <h2 className="text-[15px] font-semibold tracking-[-0.01em]">
                       Questions waiting for you
                     </h2>
-                    <p className="mt-0.5 text-[12px] text-ink-faint">
-                      Draft answers with the AI assistant, then verify before publishing.
-                    </p>
                   </div>
                 </div>
                 <Link href="/questions" className="text-[12.5px] font-medium text-accent hover:underline">
@@ -437,7 +431,7 @@ export function LecturerDashboard() {
                   <EmptyState
                     className="m-5 border-0 bg-sunken/40"
                     title="No live sessions"
-                    description="Open a check-in window from Attendance and students confirm presence in one tap."
+                    description="Open a check-in from Attendance."
                   />
                 ) : null}
               </div>
@@ -489,7 +483,7 @@ export function LecturerDashboard() {
                 <EmptyState
                   className="m-5 border-0 bg-sunken/40"
                   title="Quiet courses"
-                  description="No group messages yet in the courses you teach."
+                  description="No messages in your course groups yet."
                 />
               ) : null}
             </div>
