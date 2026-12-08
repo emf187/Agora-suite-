@@ -15,8 +15,8 @@ export const sheetsModule = defineModule({
   fileKind: "sheet",
   createLabel: "New spreadsheet",
   createDescription: "Gradebooks, attendance and formulas that calculate.",
-  tint: "var(--ok-soft)",
-  tone: "var(--ok)",
+  tint: "var(--clay-soft)",
+  tone: "var(--clay)",
   provides: ["office.spreadsheets"],
   requires: ["repository", "engine"],
   editor: lazy(() =>

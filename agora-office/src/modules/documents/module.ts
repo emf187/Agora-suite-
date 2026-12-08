@@ -16,8 +16,8 @@ export const documentsModule = defineModule({
   fileKind: "doc",
   createLabel: "New document",
   createDescription: "Write notes, assignments and lecture handouts.",
-  tint: "var(--accent-soft)",
-  tone: "var(--accent)",
+  tint: "var(--sky-soft)",
+  tone: "var(--sky)",
   provides: ["office.documents"],
   requires: ["repository", "engine"],
   editor: lazy(() =>
