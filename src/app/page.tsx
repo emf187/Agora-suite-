@@ -2,36 +2,13 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BookOpen, Building2, MessagesSquare, Sparkles, Users } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useAgora } from "@/lib/store";
 import { PERSONA_META } from "@/lib/nav";
-import { Avatar, Badge, Button, Card } from "@/components/ui/core";
+import { Avatar, Card } from "@/components/ui/core";
 import { Wordmark } from "@/components/layout/wordmark";
 import type { Persona } from "@/lib/seed";
-
-const PILLARS = [
-  {
-    icon: BookOpen,
-    title: "Courses that stay organised",
-    body: "Materials, announcements, discussion and assignments for every course in one workspace.",
-  },
-  {
-    icon: MessagesSquare,
-    title: "Questions that get answered",
-    body: "Students find answers before asking, and lecturers only handle what genuinely needs them.",
-  },
-  {
-    icon: Users,
-    title: "Lecturers in control",
-    body: "Attendance, assignments, polls and meeting requests — managed from a single dashboard.",
-  },
-  {
-    icon: Building2,
-    title: "Departments in the loop",
-    body: "HODs see courses, lecturers and activity, and publish announcements that actually reach students.",
-  },
-] as const;
 
 export default function LandingPage() {
   const router = useRouter();
@@ -213,53 +190,6 @@ export default function LandingPage() {
           </p>
         </section>
 
-        {/* What Agora gives you */}
-        <section className="mt-14">
-          <h2 className="text-[13px] font-semibold uppercase tracking-[0.08em] text-ink-faint">
-            What Agora gives you
-          </h2>
-          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {PILLARS.map((pillar) => (
-              <Card key={pillar.title} className="p-4">
-                <pillar.icon className="size-4 text-accent" />
-                <p className="mt-2.5 text-[13.5px] font-semibold text-ink">{pillar.title}</p>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">{pillar.body}</p>
-              </Card>
-            ))}
-          </div>
-        </section>
-
-        <section className="mt-12 rounded-3xl border border-line bg-surface p-4 sm:p-5">
-          <div className="flex items-start gap-3">
-            <Sparkles className="mt-0.5 size-4 shrink-0 text-accent" />
-            <div>
-              <p className="text-[13.5px] font-semibold text-ink">A wider ecosystem is coming</p>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-ink-faint">
-                Marketplace · Airtime &amp; data · Student housing · Campus news · E-library ·
-                School portal integration. These are marked{" "}
-                <Badge variant="outline" className="mx-0.5 align-middle">Coming soon</Badge>{" "}
-                and never pretend to be live services.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <div className="mt-10">
-          {myProfile ? (
-            <Button size="lg" onClick={continueAsMe}>
-              Continue to my space <ArrowRight className="size-4" />
-            </Button>
-          ) : (
-            // A real link, not a JS-only button: setup still works if the
-            // client bundle is stale or hydration fails on a deployed build.
-            <Link
-              href="/onboarding"
-              className="inline-flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-accent px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-accent-hover"
-            >
-              Set up my own space <ArrowRight className="size-4" />
-            </Link>
-          )}
-        </div>
       </div>
     </main>
   );
